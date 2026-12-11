@@ -2,13 +2,13 @@
 
 **Planejamento:** `APPROVED` (aprovado pelo autor em 2026-12-11)
 **Última atualização:** 2026-12-11
-**Etapa atual:** STEP-012 — `APPROVED` (REV-STEP-012-01; README não commitado). STEP-011: CI publicado; falta o job `lighthouse` ficar verde na `main`.
+**Etapa atual:** STEP-001 — `APPROVED` (REV-STEP-001-01; não commitada). STEP-012 `APPROVED` e publicada.
 
 ## Etapas
 
 | Etapa | Título | Fase | Status | Bloqueio |
 |---|---|---|---|---|
-| STEP-001 | Corrigir canais de contato | 1 — Correções críticas | PENDING | PEND-01 |
+| STEP-001 | Corrigir canais de contato | 1 — Correções críticas | **APPROVED** | PEND-01 |
 | STEP-002 | Conformidade de licença do template | 1 — Correções críticas | PENDING | PEND-03 |
 | STEP-003 | HTML válido e consistente | 1 — Correções críticas | **APPROVED** (DONE_WITH_EXCEPTIONS: TEST-005 → STEP-011) | — |
 | STEP-004 | Remover resíduos do template e dependências | 2 — Limpeza | **APPROVED** | — |
@@ -142,6 +142,21 @@ Verificação dos links externos de `index.html`: `https://github.com/natanael98
 | URL do site (`https://ntl-contl.github.io/Portifolio/`) | responde 200 e título "Portfolio" → PASS |
 
 - **Observação:** o texto sobre crédito/licença do template é neutro de propósito; a decisão da PEND-03 (manter o crédito no rodapé ou comprar a licença) continua do autor (STEP-002).
+
+## STEP-001 — Registro de execução (parcial)
+
+- **Requisito:** REQ-001. **Arquivo:** `index.html` (não commitado).
+- **Aplicado:**
+  - E-mail confirmado pelo autor (`gmail.com`).
+  - E-mail `gmai.com` → `gmail.com` no `mailto:` e no texto de Contatos, e `?` final do `mailto` removido. **A correção do domínio foi inferida:** o mesmo endereço já aparece com `gmail.com` em outros dois pontos da página (Sobre e Resumo). Aguarda confirmação do autor (PEND-01).
+  - Classe `google-plus` do ícone do GitHub → `github` (sem CSS associado, sem efeito visual).
+  - `target="_blank" rel="noopener noreferrer"` nos links externos do corpo da página (8 após a remoção dos 2 itens).
+- **Não aplicado (decisão do autor):**
+  - **Perfil do LinkedIn (resolvido):** o autor confirmou `natanael-junior-8975651b2`, que já é o único link no site (o badge com `rocha-de-souza` foi removido no STEP-010). Nenhuma mudança necessária; critério "um único perfil" cumprido. REV-013 encerrado.
+  - **Usuário do GitHub (resolvido):** o autor confirmou `ntl-contl` e o e-mail `juniornatan986@gmail.com`. Os 2 links do perfil agora apontam para `github.com/ntl-contl` (200). Os itens "Extras I" e "Extras II" da lista de projetos (repositórios inexistentes em `ntl-contl`, 404) foram **removidos por decisão do autor**; a exceção temporária do `.lycheeignore` foi retirada.
+- **Testes:** `html-validate`: 0 erros; Lighthouse acessibilidade 100; Portfolio renderiza 2 itens em 360 e 1280 px, sem erros de JS. `grep gmai.com` e `grep natanael986` no site: 0 ocorrências. Status HTTP dos links externos: GitHub (`ntl-contl`, `ProjetoTCC`, `Projec_E-commerce`), Facebook, Instagram e YouTube 200; LinkedIn 999 (bloqueio de robôs, não verificável).
+- **Critérios:** sem `gmai.com` → PASS; links de contato válidos → PASS (exceto LinkedIn, não verificável por robô; o autor confirmou o perfil); um único perfil LinkedIn → PASS.
+- **Pendência do conteúdo:** a lista de projetos agora tem 2 itens (STEP-008 pode enriquecê-la).
 
 ## Bloqueios conhecidos
 

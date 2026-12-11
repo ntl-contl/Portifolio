@@ -795,3 +795,58 @@ Corrigir o REV-015 e decidir o REV-016 com o autor; depois nova revisão. A vali
 - **REV-021:** link do lychee trocado para `https://github.com/lycheeverse/lychee#installation` (responde 200).
 - **REV-022:** a frase passou a "As alterações e o conteúdo do autor neste repositório estão sob a licença MIT". REV-023 (INFO) mantido.
 - Sem nova revisão formal (mudanças só de texto).
+
+---
+
+## STEP-001 — Corrigir canais de contato
+
+> Preparado pelo `/dev-code`. O parecer fica a cargo do `/dev-review`.
+
+- **Status da etapa:** IMPLEMENTED · **Revisão:** NOT_STARTED · **Requisito:** REQ-001 · **Testes:** TEST-001, TEST-002
+- **Arquivos:** `index.html`, `.lycheeignore` (exceção temporária removida). Base `e5a3c05`; não commitado.
+- **Alterações:** e-mail `gmail.com` (link e texto) e `?` removido do `mailto`; perfil do GitHub → `ntl-contl`; classe `google-plus` → `github`; `target="_blank" rel="noopener noreferrer"` em 10 links externos do corpo; itens "Extras I/II" removidos da lista de projetos (decisão do autor, repositórios inexistentes).
+- **Decisões do autor (PEND-01):** e-mail `juniornatan986@gmail.com` confirmado; LinkedIn oficial `natanael-junior-8975651b2` (sem mudança); usuário do GitHub `ntl-contl`.
+- **Pontos que exigem atenção:** o LinkedIn não é verificável por robô (999); a lista de projetos ficou com 2 itens; a remoção dos 2 itens é uma mudança de conteúdo visível; REV-013 encerrado.
+
+### Revisão REV-STEP-001-01
+
+- **Data:** 2026-12-11
+- **Revisor:** `/dev-review` (revisão independente)
+- **Escopo:** diff de `index.html` e `.lycheeignore`; REQ-001; TEST-001 e TEST-002.
+- **Parecer:** **APPROVED**
+
+#### Verificação
+- **Diff:** `index.html` com 12 linhas trocadas e 2 removidas (itens "Extras I/II"); `.lycheeignore` perde só a exceção temporária. Nenhuma alteração em CSS/JS nem fora do escopo.
+- **TEST-001 (ausência do erro):** `gmai.com`: 0; `natanael986`: 0; `google-plus`: 0 no `index.html`. As menções restantes estão só em `docs/`, onde descrevem o problema.
+- **E-mail:** os dois `mailto:` (ícone e texto) são `juniornatan986@gmail.com`, sem `?`; o texto exibido é o mesmo endereço (a diferença de maiúscula na inicial é só de apresentação).
+- **Links externos:** conferi por análise do HTML sem comentários: as 8 âncoras externas têm `target="_blank"` e `rel="noopener noreferrer"`; nenhuma ficou sem. O comentário do crédito da BootstrapMade não foi alterado.
+- **LinkedIn:** 1 único link (`natanael-junior-8975651b2`), o oficial confirmado pelo autor.
+- **TEST-002 (links):** `ntl-contl`, `ProjetoTCC`, `Projec_E-commerce`, Facebook, Instagram e YouTube respondem 200; LinkedIn responde 999 (bloqueio de robôs; não verificável, coberto pela confirmação do autor). Os 404 anteriores sumiram com a remoção dos 2 itens.
+- **`html-validate`:** 0 erros. O Lighthouse de acessibilidade (100) e a renderização da lista foram conferidos nos registros do implementador.
+- **CI:** com a exceção removida, o lychee passa a checar o perfil `ntl-contl` (200) e não deve mais falhar por links do GitHub.
+
+#### Apontamentos
+
+**REV-024 — INFO — Contagem inexata na documentação**
+- O `REVIEW.md`/`STATUS.md` do implementador citam "10 links externos" com `target`/`rel`; após a remoção dos 2 itens são **8** (a contagem de 10 era anterior). Sem impacto no código.
+
+**REV-025 — INFO — Aviso de nova aba**
+- Links com `target="_blank"` não avisam o usuário de leitor de tela de que abrem em nova aba (técnica G201 do WCAG, de nível AAA/advisory). Não exigido pelo roadmap; o Lighthouse e o axe não acusam. Opcional: acrescentar ao `aria-label` ou texto oculto.
+
+**REV-026 — INFO — Facebook/Instagram retornam 200 possivelmente de página de login**
+- Robôs podem receber a página de login em vez do perfil; não é verificável por robô e não impede a aprovação.
+
+Os apontamentos REV-010 (âncora do ícone de e-mail com área zero) e REV-013 (dois perfis do LinkedIn, **encerrado**) são anteriores.
+
+#### Critérios de aceitação
+
+| Critério | Resultado |
+|---|---|
+| Nenhuma ocorrência de `gmai.com` no site | **PASS** |
+| Links de contato e redes válidos | **PASS** (LinkedIn confirmado pelo autor; não verificável por robô) |
+| Um único perfil LinkedIn | **PASS** |
+| E-mail correto confirmado pelo autor (RISK-005) | **PASS** |
+
+#### Riscos residuais
+- Dados de contato dependem da veracidade da confirmação do autor.
+- Perfis de redes sociais podem mudar; só o CI de links acusa mudanças no GitHub e no YouTube.

@@ -2,7 +2,3 @@
 ^https?://([a-z]+\.)?linkedin\.com/
 ^https?://([a-z]+\.)?instagram\.com/
 ^https?://([a-z]+\.)?facebook\.com/
-
-# TEMPORÁRIO (STEP-001): o usuário natanael986 retorna 404 no GitHub (perfil e 2 repositórios).
-# Remover estas linhas quando os links forem corrigidos no index.html.
-^https://github\.com/natanael986(/|$)
