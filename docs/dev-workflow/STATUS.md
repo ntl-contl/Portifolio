@@ -32,7 +32,7 @@
 | Teste | Comando / método | Ambiente | Resultado |
 |---|---|---|---|
 | TEST-004 | `npx html-validate@9 index.html` | Local, Node v24.15.0 | **PASS**: 0 erros (linha de base: 24 erros) |
-| TEST-005 | W3C Nu Validator (`vnu`) | — | **BLOCKED**: Java não está instalado no ambiente. A versão online não foi usada para não enviar a página (que tem dados pessoais) a um serviço externo sem autorização. Fica coberto pelo CI no STEP-011 ou por validação manual do autor. |
+| TEST-005 | W3C Nu Validator (`vnu`) | — | **PASS no CI (2026-12-11, job `html` da `main`)**; antes **BLOCKED**: Java não está instalado no ambiente. A versão online não foi usada para não enviar a página (que tem dados pessoais) a um serviço externo sem autorização. Fica coberto pelo CI no STEP-011 ou por validação manual do autor. |
 | TEST-007 | Playwright + Chromium headless: console e respostas ≥ 400 em 360/768/1280 px | Local | **PASS**: 0 erros de JS e 0 requisições com falha, antes e depois |
 | TEST-013 | Screenshots antes (HEAD) × depois nas seções header, skills e portfolio em 360/768/1280 px | Local | **PASS**, com as diferenças descritas abaixo |
 | — | Menu mobile abre (360 e 768 px) | Local | **PASS** |
@@ -157,4 +157,4 @@ Verificação dos links externos de `index.html`: `https://github.com/natanael98
 ## Próxima ação recomendada
 
 1. STEP-010 aprovado (REV-STEP-010-01); REV-012 corrigido e verificado; commitado e publicado na `main`. REV-013 e REV-014 são INFO.
-3. STEP-011 aprovado. Commit e push para a 1ª execução do CI (sem coautoria); depois PR com erro proposital (TEST-016). Remover a exceção do `.lycheeignore` no STEP-001. STEP-001, STEP-002 e STEP-005 aguardam PEND-01, PEND-03 e PEND-05.
+3. STEP-011: CI publicado. TEST-005 e TEST-016 **PASS** no GitHub (evidências no `REVIEW.md`). Falta o job `lighthouse` ficar verde na `main` (log do erro pendente). Remover a exceção do `.lycheeignore` no STEP-001. STEP-001, STEP-002 e STEP-005 aguardam PEND-01, PEND-03 e PEND-05.

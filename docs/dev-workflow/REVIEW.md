@@ -730,3 +730,9 @@ Corrigir o REV-015 e decidir o REV-016 com o autor; depois nova revisão. A vali
 | TEST-005 (vnu) | **PENDENTE** pelo mesmo motivo; o comando é viável |
 
 **Condição para o status final `DONE`:** primeira execução verde no GitHub e um PR com erro proposital falhando (TEST-016).
+
+### Evidência de execução no GitHub (2026-12-11)
+
+- **`main` (`58511e0`, execução 48839324004):** job `html` **passou**, incluindo o W3C Nu Validator → **TEST-005 PASS** (adiado do STEP-003); job `links` **passou**; job `lighthouse` **falhou** no passo "Lighthouse CI" (log inacessível sem login; causa provável: limites muito justos para o runner. **Pendente: ajustar após ler o log**).
+- **PR #1 (branch `test/tc016-erro-proposital`, `73728a7`, execução 48840851149):** job `html` **falhou** no passo `html-validate` (id duplicado + `img` sem `alt`) → **TEST-016 PASS** (o CI barra erro introduzido de propósito). `links` passou; `lighthouse` falhou pelo mesmo motivo da `main`.
+- **Pendência do STEP-011:** o critério "passa no estado final" só fecha quando o job `lighthouse` ficar verde na `main`.
