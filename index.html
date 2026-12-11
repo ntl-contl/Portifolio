@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 
 <head>
   <meta charset="utf-8">
@@ -37,13 +37,12 @@
 
       <div class="profile">
         <img src="assets/img/profile-img.jpg" alt="">
-        <h1 class="text-light"><a href="index.html">Natanael Junior</a></h1>
+        <p class="site-name text-light"><a href="index.html">Natanael Junior</a></p>
         <div class="social-links mt-3 text-center">
-          <a href="https://www.facebook.com/natan.rocha.3517" class="facebook"><i class="bx bxl-facebook"></i></a>
-          <a href="https://www.instagram.com/natan.tsx/" class="instagram"><i class="bx bxl-instagram"></i></a>
-          <a href="https://github.com/natanael986" class="google-plus"><i class="bx bxl-github"></i></a>
-          <a href="https://www.linkedin.com/in/natanael-junior-8975651b2/" class="linkedin"><i
-              class="bx bxl-linkedin"></i></a>
+          <a href="https://www.facebook.com/natan.rocha.3517" class="facebook" aria-label="Facebook"><i class="bx bxl-facebook" aria-hidden="true"></i></a>
+          <a href="https://www.instagram.com/natan.tsx/" class="instagram" aria-label="Instagram"><i class="bx bxl-instagram" aria-hidden="true"></i></a>
+          <a href="https://github.com/natanael986" class="google-plus" aria-label="GitHub"><i class="bx bxl-github" aria-hidden="true"></i></a>
+          <a href="https://www.linkedin.com/in/natanael-junior-8975651b2/" class="linkedin" aria-label="LinkedIn"><i class="bx bxl-linkedin" aria-hidden="true"></i></a>
         </div>
       </div>
 
@@ -127,50 +126,16 @@
           <h2>Areas de conhecimento</h2>
         </div>
 
-        <div class="row skills-content">
-
-          <div class="col-lg-6" data-aos="fade-up">
-
-            <div class="progress">
-              <span class="skill">HTML</span>
-            </div>
-
-            <div class="progress">
-              <span class="skill">CSS</span>
-            </div>
-
-            <div class="progress">
-              <span class="skill">JavaScript</span>
-            </div>
-
-          </div>
-
-          <div class="col-lg-6" data-aos="fade-up" data-aos-delay="100">
-
-            <div class="progress">
-              <span class="skill">PHP</span>
-            </div>
-
-            <div class="progress">
-              <span class="skill">PYTHON</span>
-            </div>
-
-            <div class="progress">
-              <span class="skill">C#</span>
-            </div>
-          </div>
-          <div class="col-lg-6" data-aos="fade-up" data-aos-delay="100">
-
-            <div class="progress">
-              <span class="skill">MySQL</span>
-            </div>
-
-            <div class="progress">
-              <span class="skill">Laravel Framework</span>
-            </div>
-          </div>
-
-        </div>
+        <ul class="skills-list" data-aos="fade-up">
+          <li>HTML</li>
+          <li>CSS</li>
+          <li>JavaScript</li>
+          <li>PHP</li>
+          <li>PYTHON</li>
+          <li>C#</li>
+          <li>MySQL</li>
+          <li>Laravel Framework</li>
+        </ul>
 
       </div>
     </section><!-- End Skills Section -->
@@ -253,27 +218,15 @@
         <div class="row" data-aos="fade-up">
           <div class="col-lg-12 d-flex justify-content-center">
             <ul id="portfolio-flters">
-              <a href="https://github.com/natanael986/LABORATORIO-DE-ENGENHARIA">
-                <li>Extras I</li>
-              </a>
-            </ul>
-            <ul id="portfolio-flters">
-              <a href="https://github.com/natanael986/ELETIVA_LINGUAGEM_PROGRAMACAO_IV">
-                <li>Extras II</li>
-              </a>
-            </ul>
-            <ul id="portfolio-flters">
-              <a href="https://github.com/ProjetoTcc1/ProjetoTCC">
-                <li>Projeto TCC(rede social)</li>
-              </a>
-            </ul>
-            <ul id="portfolio-flters">
-              <a href="https://github.com/MarcosRangelRZanoni/Projec_E-commerce">
-                <li>Projeto (E-commerce)</li>
-              </a>
+              <li><a href="https://github.com/natanael986/LABORATORIO-DE-ENGENHARIA">Extras I</a></li>
+              <li><a href="https://github.com/natanael986/ELETIVA_LINGUAGEM_PROGRAMACAO_IV">Extras II</a></li>
+              <li><a href="https://github.com/ProjetoTcc1/ProjetoTCC">Projeto TCC(rede social)</a></li>
+              <li><a href="https://github.com/MarcosRangelRZanoni/Projec_E-commerce">Projeto (E-commerce)</a></li>
             </ul>
           </div>
         </div>
+
+      </div>
     </section><!-- End Portfolio Section -->
 
     <!-- ======= Contact Section ======= -->
@@ -293,8 +246,8 @@
             </div>
 
             <div class="email">
-              <a href="mailto:juniornatan986@gmai.com?">
-                <i class="bi bi-envelope"></i>
+              <a href="mailto:juniornatan986@gmai.com?" aria-label="Enviar e-mail">
+                <i class="bi bi-envelope" aria-hidden="true"></i>
               </a>
               <h4>Email:</h4>
               <a href="mailto:juniornatan986@gmai.com?">
@@ -330,8 +283,8 @@
     </div>
   </footer><!-- End  Footer -->
 
-  <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i
-      class="bi bi-arrow-up-short"></i></a>
+  <a href="#" class="back-to-top d-flex align-items-center justify-content-center" aria-label="Voltar ao topo"><i
+      class="bi bi-arrow-up-short" aria-hidden="true"></i></a>
 
   <!-- Vendor JS Files -->
   <script src="assets/vendor/purecounter/purecounter_vanilla.js"></script>
@@ -346,9 +299,9 @@
 
   <!-- Template Main JS File -->
   <script src="assets/js/main.js"></script>
-    
+
    <!-- Script de selo do linkedin -->
-   <script src="https://platform.linkedin.com/badges/js/profile.js" async defer type="text/javascript"></script>
+   <script src="https://platform.linkedin.com/badges/js/profile.js" async defer></script>
 
 </body>
 

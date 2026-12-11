@@ -89,8 +89,11 @@ h6 {
   border: 8px solid #2c2f3f;
 }
 
-#header .profile h1 {
+/* "h1" mantido só para inner-page.html e portfolio-details.html; remover no STEP-004 */
+#header .profile h1,
+#header .profile .site-name {
   font-size: 24px;
+  line-height: 1.2;
   margin: 0;
   padding: 0;
   font-weight: 600;
@@ -100,7 +103,9 @@ h6 {
 }
 
 #header .profile h1 a,
-#header .profile h1 a:hover {
+#header .profile h1 a:hover,
+#header .profile .site-name a,
+#header .profile .site-name a:hover {
   color: #fff;
   text-decoration: none;
 }
@@ -419,38 +424,24 @@ section {
 /*--------------------------------------------------------------
 # Akills
 --------------------------------------------------------------*/
-.skills .progress {
-  height: 60px;
-  display: block;
-  background: none;
-  border-radius: 0;
+.skills .skills-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
 }
 
-.skills .progress .skill {
-  padding: 0;
-  margin: 0 0 6px 0;
+.skills .skills-list li {
+  padding: 8px 18px;
+  background: #fff;
+  border-radius: 50px;
   text-transform: uppercase;
-  display: block;
   font-weight: 600;
   font-family: "Poppins", sans-serif;
+  font-size: 14px;
   color: #050d18;
-}
-
-.skills .progress .skill .val {
-  float: right;
-  font-style: normal;
-}
-
-.skills .progress-bar-wrap {
-  background: #dce8f8;
-  height: 10px;
-}
-
-.skills .progress-bar {
-  width: 1px;
-  height: 10px;
-  transition: 0.9s;
-  background-color: #149ddd;
 }
 
 /*--------------------------------------------------------------
@@ -542,6 +533,30 @@ section {
   color: #272829;
   margin-bottom: 5px;
   transition: all 0.3s ease-in-out;
+}
+
+/* Lista de links de projetos (temporária até STEP-008): um "pill" por item */
+.portfolio ul#portfolio-flters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  gap: 10px;
+  width: 100%;
+  background: none;
+  padding: 0;
+}
+
+.portfolio ul#portfolio-flters li {
+  background: #fff;
+  border-radius: 50px;
+  padding: 0;
+}
+
+.portfolio #portfolio-flters li a {
+  display: block;
+  padding: 12px 30px 10px 30px;
+  border-radius: 50px;
+  color: inherit;
 }
 
 .portfolio #portfolio-flters li:hover,
