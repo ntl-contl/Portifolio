@@ -2,7 +2,7 @@
 
 **Planejamento:** `APPROVED` (aprovado pelo autor em 2026-12-11)
 **Última atualização:** 2026-12-11
-**Etapa atual:** STEP-003 — `APPROVED` (REV-STEP-003-02, com recomendações; exceção aceita: TEST-005 → CI)
+**Etapa atual:** STEP-004 — `APPROVED` (REV-STEP-004-01; commitado e publicado na `main`, a pedido do autor)
 
 ## Etapas
 
@@ -11,7 +11,7 @@
 | STEP-001 | Corrigir canais de contato | 1 — Correções críticas | PENDING | PEND-01 |
 | STEP-002 | Conformidade de licença do template | 1 — Correções críticas | PENDING | PEND-03 |
 | STEP-003 | HTML válido e consistente | 1 — Correções críticas | **APPROVED** (DONE_WITH_EXCEPTIONS: TEST-005 → STEP-011) | — |
-| STEP-004 | Remover resíduos do template e dependências | 2 — Limpeza | PENDING | — (incluir REV-004 e REV-005) |
+| STEP-004 | Remover resíduos do template e dependências | 2 — Limpeza | **APPROVED** | — |
 | STEP-005 | SEO e metadados | 3 — Qualidade técnica | PENDING | PEND-05 (parcial) |
 | STEP-006 | Acessibilidade | 3 — Qualidade técnica | PENDING (parcialmente adiantada no STEP-003) | — |
 | STEP-007 | Privacidade dos dados pessoais | 3 — Qualidade técnica | PENDING | PEND-02 |
@@ -43,6 +43,23 @@
 - Portfólio, 360 px: **melhorou**. Antes os itens vazavam para fora da tela; agora quebram linha.
 - Habilidades: **mudança intencional**. O markup `.progress` sem barras virou uma lista de badges, como previsto no roadmap.
 
+## STEP-004 — Registro de execução
+
+- **Requisitos:** REQ-006, REQ-016 (e REQ-002: as páginas inválidas do template foram removidas). Recomendações REV-004 e REV-005 atendidas.
+- **Branch:** `step-004-limpeza-template` (criada a partir de `d5af62b`). Ainda não commitado.
+- **Arquivos:** 72 removidos; 5 modificados (`index.html`, `assets/js/main.js`, `assets/css/style.css`, `assets/vendor/bootstrap/css/bootstrap.min.css` e `assets/vendor/typed.js/typed.min.js`, nestes dois últimos só o comentário `sourceMappingURL`).
+
+### Testes executados
+
+| Teste | Comando / método | Ambiente | Resultado |
+|---|---|---|---|
+| TEST-006 | `du -sb assets/vendor`; `git ls-files` sem `.map`/`rtl`; `grep` de referências às bibliotecas e páginas removidas | Local | **PASS**: 598.971 bytes (≤ 1 MB; antes eram 13 MB); 0 mapas/RTL; 0 referências órfãs |
+| TEST-007 | Playwright/Chromium em 360/768/1280 px: `pageerror`, console e respostas ≥ 400 | Local | **PASS**: 0 erros e 0 falhas locais. Requisições locais caíram de 21 para 10. A chamada a `badges.linkedin.com` falha **também na linha de base** (terceiro, não relacionada a esta etapa) |
+| Comportamentos | Typed, AOS (inicia e anima tudo ao rolar), menu mobile abre e fecha ao navegar, rolagem suave até `#contact`, item ativo do menu, voltar ao topo oculto/visível | Local | **PASS**: resultados iguais à linha de base nos 3 tamanhos |
+| TEST-013 | Diff de pixels contra a linha de base (`d5af62b`) em 6 seções × 3 tamanhos + header | Local | **PASS**: 18 de 18 seções com 0 px de diferença; header 1,26% (só o desenho dos ícones novos; a geometria de cada item do menu é igual: topo/altura 317/48, 373/48, …) |
+| TEST-004 | `npx html-validate@9 index.html` | Node v24.15.0 | **PASS**: 0 erros |
+| — | `node --check assets/js/main.js` | Node v24.15.0 | **PASS** |
+
 ## Bloqueios conhecidos
 
 | ID | Descrição | Afeta |
@@ -67,8 +84,8 @@
 
 - **REV-STEP-003-02** (2026-12-11): `APPROVED` (com recomendações). REV-001, REV-002 e REV-003 resolvidos. Recomendações para o STEP-004: REV-004 (JS órfão em `main.js`) e REV-005 (remover o alias `#header .profile h1` junto com as páginas do template).
 
+- **REV-STEP-004-01** (2026-12-11): `APPROVED` (com recomendações). Todos os critérios PASS. Apontamentos INFO: REV-006 (aparência dos ícones, **aceita pelo autor em 2026-12-11**), REV-007 (URLs removidas retornam 404), REV-008 (CSS do Portfólio reservado para o STEP-008).
+
 ## Próxima ação recomendada
 
-1. Commitar o STEP-003 (as alterações ainda não estão commitadas).
-2. STEP-004 (limpeza do template), que não depende de pendências e já inclui REV-004 e REV-005.
-3. STEP-001 e STEP-002 assim que PEND-01 (e-mail/LinkedIn) e PEND-03 (crédito do template) forem respondidas.
+1. Próximas etapas sem pendências: STEP-006 (acessibilidade), STEP-010 (performance) e STEP-011 (CI). STEP-001 e STEP-002 aguardam PEND-01 e PEND-03.

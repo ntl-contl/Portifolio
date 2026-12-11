@@ -56,7 +56,7 @@ Elimina código morto na origem, reduz o repositório e o tempo de carregamento.
 - (−) Risco de remover algo ainda referenciado (RISK-002), mitigado por verificação de 404 e `grep`.
 
 ### Status
-PROPOSED
+ACCEPTED (roadmap aprovado em 2026-12-11; aplicada no STEP-004, incluindo a troca de Boxicons por Bootstrap Icons e a remoção do Bootstrap JS, que não tinha uso)
 
 ---
 

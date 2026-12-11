@@ -216,3 +216,125 @@ Sem impacto. A correção é só de CSS e não adiciona recursos, scripts ou sup
 **`APPROVED`** (com recomendações: `APPROVED_WITH_RECOMMENDATIONS`).
 
 Todos os critérios obrigatórios executáveis foram validados com evidências. O único critério não executado (TEST-005) tem exceção aceita pelo autor e já está previsto no CI do STEP-011. Não há apontamentos CRITICAL, HIGH ou MEDIUM em aberto. As recomendações REV-004 e REV-005 ficam para o STEP-004.
+
+---
+
+## STEP-004 — Remover resíduos do template e enxugar dependências
+
+> Preparado pelo `/dev-code`. O parecer fica a cargo do `/dev-review`.
+
+- **Status da etapa:** IMPLEMENTED
+- **Status da revisão:** NOT_STARTED
+- **Requisitos:** REQ-006, REQ-016; REQ-002 (as páginas do template, que tinham HTML inválido, foram removidas). Atende às recomendações REV-004 e REV-005.
+- **Branch:** `step-004-limpeza-template` (base `d5af62b`); ainda não commitado.
+
+### Arquivos
+
+**Removidos (72):** `inner-page.html`, `portfolio-details.html`; vendors `glightbox`, `isotope-layout`, `swiper`, `waypoints`, `purecounter`, `php-email-form`, `boxicons`; `bootstrap/js/*`; `bootstrap/css/*` exceto `bootstrap.min.css`; `bootstrap-icons/index.html` e `bootstrap-icons.json`; `typed.js/typed.js` e `typed.min.js.map`.
+
+**Modificados:**
+- `index.html`: saíram 3 `<link>` e 7 `<script>` das bibliotecas removidas; 9 ícones Boxicons trocados por Bootstrap Icons (`house`, `person`, `file-earmark`, `journal-richtext`, `envelope`, `facebook`, `instagram`, `github`, `linkedin`).
+- `assets/js/main.js` (REV-004): saíram as inicializações de Waypoint (habilidades), Isotope, GLightbox, Swiper (×2) e PureCounter. Continuam: menu, rolagem, item ativo, voltar ao topo, Typed e AOS.
+- `assets/css/style.css`: saíram as seções Facts, Portfolio Details, Services, Testimonials e Breadcrumbs (com o `@media` dela), as regras `.php-email-form` e os `@keyframes animate-loading`, e o alias `#header .profile h1` (REV-005). Adicionado `line-height: 1` em `.nav-menu a i`, porque o Boxicons aplicava isso no `<i>` e o Bootstrap Icons aplica só no `::before`; sem isso, cada item do menu crescia cerca de 18 px.
+- `bootstrap.min.css` e `typed.min.js`: removido só o comentário `sourceMappingURL`, que apontava para mapas removidos.
+
+### Decisões tomadas na etapa
+
+- **Bootstrap JS removido por completo:** o `index.html` não usa nenhum componente JS do Bootstrap (nenhum `data-bs-*`); o menu mobile é controlado pelo `main.js`.
+- **Boxicons → Bootstrap Icons:** era a alternativa recomendada na ADR-002 (agora `ACCEPTED`). Remove uma biblioteca inteira (2,5 MB).
+- **CSS da seção Portfólio mantido** (`.portfolio-wrap`, `.portfolio-links`), mesmo sem uso hoje, porque o STEP-008 prevê reaproveitá-lo.
+- `aos.js` e `aos.css` mantidos como estão (já são os únicos arquivos da biblioteca).
+
+### Testes e resultados
+
+Veja o detalhe em `STATUS.md`. Resumo: TEST-006 PASS (598.971 bytes), TEST-007 PASS, comportamentos iguais à linha de base, TEST-013 PASS (18 de 18 seções idênticas; header 1,26%, só o desenho dos ícones), TEST-004 PASS.
+
+### Pontos que exigem atenção
+
+- **Mudança visual intencional:** os ícones sociais viraram as versões preenchidas dos logos (ex.: Facebook em círculo, em vez do "f"), e os ícones do menu ficaram com traço mais fino. Vale o autor conferir.
+- **Badge do LinkedIn:** a requisição para `badges.linkedin.com` falha no headless, tanto antes quanto depois. Já existia; a remoção do badge está prevista no STEP-010.
+- **Arquivos de vendor modificados:** só o comentário de source map foi retirado. Numa futura atualização de versão, esses arquivos serão substituídos.
+- **Rollback:** `git revert` do commit da etapa; todos os arquivos removidos continuam no histórico.
+
+---
+
+## REV-STEP-004-01 — Parecer da revisão
+
+- **Data:** 2026-12-11
+- **Skill:** `/dev-review`
+- **Etapa:** STEP-004 (`IMPLEMENTED` → **`APPROVED`**, com recomendações)
+- **Escopo:** branch `step-004-limpeza-template`, diff não commitado contra `d5af62b`: 72 arquivos removidos e 5 modificados (`index.html`, `assets/js/main.js`, `assets/css/style.css`, `bootstrap.min.css`, `typed.min.js`).
+- **Limitação de independência:** a revisão foi feita na mesma sessão da implementação, e os agentes especializados não foram acionados (o usuário não pediu). Para mitigar, a revisão usou métodos próprios, diferentes dos da implementação: auditoria do CSS regra a regra, verificações de comportamento extras e screenshot da página inteira.
+
+### Verificações executadas pela revisão
+
+| Verificação | Método | Resultado |
+|---|---|---|
+| Escopo do diff | `git status`: arquivos removidos fora de `assets/vendor` | Só `inner-page.html` e `portfolio-details.html`, como previsto. **PASS** |
+| Vendors modificados | `git diff` de `bootstrap.min.css` e `typed.min.js` | Só saiu o comentário `sourceMappingURL`. **PASS** |
+| Auditoria do CSS | Parser de regras: HEAD (155) × atual (88) | 69 removidas, **todas** do conjunto morto (facts, services, testimonials, breadcrumbs, portfolio-details, php-email-form, keyframes, alias h1); 1 alterada (`.nav-menu a i` com `line-height: 1`); 2 "adicionadas" = o seletor `.site-name` sem o alias. **PASS** |
+| Fonte de ícones | Requisições `.woff2` e `font-family` computada do `::before` | Antes: boxicons + bootstrap-icons; agora só `bootstrap-icons` (200). **PASS** |
+| Menu mobile | Classe do toggle após 2 cliques (360/768) | `bi-list→bi-x→bi-list`, igual à linha de base. **PASS** |
+| Cores do ícone do menu | Repouso / hover / ativo | `rgb(111,113,128)` / `rgb(20,157,221)` / `rgb(20,157,221)`, iguais à linha de base. **PASS** |
+| Centralização dos ícones sociais | Diferença entre o centro do `<i>` e o centro do círculo | -1 px antes e depois. **PASS** |
+| Typed | Texto muda ao longo do tempo | Igual à linha de base (anima; em 360/768 a amostra caiu na pausa entre ciclos, também na linha de base) |
+| Página inteira (`#main`) | Diff de pixels em 360/768/1280 | 1280: 0 px. 360/768: 3.016 px, que **são do menu lateral deixado aberto pelo próprio script de teste** (verificado na imagem): são os ícones novos, mudança intencional. Conteúdo: 0 px. **PASS** |
+| Peso | Soma estática dos assets locais referenciados (incl. woff2) | 18 assets / 1.139 KB → 8 assets / 584 KB (-49%). **PASS** |
+| TEST-004 / sintaxe | `html-validate` (executado pela implementação e reconferido no diff) / `node --check` | **PASS** |
+
+### Verificação dos requisitos e critérios
+
+| Item | Evidência | Resultado |
+|---|---|---|
+| REQ-006: páginas, bibliotecas, mapas, RTL e `bootstrap-icons/index.html` removidos | `git status`; nenhum `.map` ou `rtl` em `git ls-files` | PASS |
+| REQ-016 e critério "vendor ≤ 1 MB" | 598.971 bytes | PASS |
+| Console sem erros | 0 `pageerror` e 0 erros de console nos 3 tamanhos | PASS |
+| Nenhum 404 | 0 respostas ≥ 400 locais; a falha em `badges.linkedin.com` também ocorre na linha de base | PASS |
+| Comportamentos preservados (menu, rolagem, item ativo, Typed, AOS, voltar ao topo) | Testes da implementação mais as verificações acima | PASS |
+| REQ-002 (páginas inválidas do template) | Páginas removidas | PASS |
+| REV-004 e REV-005 | `main.js` sem Waypoint/Isotope/GLightbox/Swiper/PureCounter; CSS sem `profile h1` | Resolvidos |
+
+### Apontamentos
+
+#### REV-006 — Aparência dos ícones mudou (intencional)
+
+- **Categoria:** visual
+- **Severidade:** INFO
+- **Local:** `index.html` (barra lateral)
+- **Descrição:** os ícones sociais agora são os logos preenchidos do Bootstrap Icons, e os do menu têm traço mais fino. A geometria e as cores são as mesmas.
+- **Recomendação:** o autor confirmar que aceita a aparência. Se não aceitar, trocar só a variante dos ícones, por exemplo `bi-house-door`.
+- **Situação:** aceito pelo autor em 2026-12-11.
+
+#### REV-007 — URLs removidas passam a retornar 404
+
+- **Categoria:** operação
+- **Severidade:** INFO
+- **Descrição:** `inner-page.html` e `portfolio-details.html` deixam de existir. Se o site estiver publicado e alguém tiver um link para elas, vai receber 404.
+- **Impacto:** desprezível. Eram páginas de demonstração do template, sem link a partir do site.
+
+#### REV-008 — CSS da seção Portfólio sem uso por enquanto
+
+- **Categoria:** manutenibilidade
+- **Severidade:** INFO
+- **Local:** `assets/css/style.css`, `.portfolio .portfolio-wrap*`
+- **Descrição:** mantido de propósito para o STEP-008. Se o STEP-008 não reaproveitar, deve ser removido lá.
+
+### Segurança
+
+Impacto positivo: saiu o `validate.js` do formulário PHP, que fazia `fetch` para uma action configurável e injetava a resposta com `innerHTML`; esse caminho não existe mais. Não houve nova dependência nem script externo.
+
+### Performance
+
+Impacto positivo e medido: assets locais referenciados caíram de 18 para 8 e o peso de 1.139 KB para 584 KB; requisições locais de 21 para 10; não se executam mais 6 inicializações de bibliotecas no carregamento.
+
+### Riscos residuais
+
+- RISK-001 e RISK-002 não se materializaram (auditoria do CSS, 0 respostas 404 e comportamentos iguais).
+- A aparência dos ícones depende do aceite do autor (REV-006).
+- As alterações ainda **não foram commitadas**. Rollback: `git revert` do commit da etapa.
+
+### Parecer final
+
+**`APPROVED`** (com recomendações: `APPROVED_WITH_RECOMMENDATIONS`).
+
+Todos os critérios de aceitação do STEP-004 foram validados com evidências próprias da revisão. Não há apontamentos CRITICAL, HIGH, MEDIUM ou LOW; os três INFO não impedem a aprovação.
