@@ -338,3 +338,166 @@ Impacto positivo e medido: assets locais referenciados caíram de 18 para 8 e o 
 **`APPROVED`** (com recomendações: `APPROVED_WITH_RECOMMENDATIONS`).
 
 Todos os critérios de aceitação do STEP-004 foram validados com evidências próprias da revisão. Não há apontamentos CRITICAL, HIGH, MEDIUM ou LOW; os três INFO não impedem a aprovação.
+
+---
+
+## STEP-006 — Acessibilidade
+
+> Preparado pelo `/dev-code`. O parecer fica a cargo do `/dev-review`.
+
+- **Status da etapa:** IMPLEMENTED
+- **Status da revisão:** NOT_STARTED
+- **Requisitos:** REQ-008, REQ-014
+- **Base:** `03e614e` (`main`); alterações ainda não commitadas.
+
+### Arquivos e alterações
+
+**`index.html`**
+- Link "Pular para o conteúdo" como primeiro elemento focável, com destino `#main` (`tabindex="-1"`).
+- Menu mobile: o `<i class="mobile-nav-toggle">` virou `<button type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="header">` com o ícone dentro.
+- `alt` descritivo nas duas fotos.
+- `aria-hidden="true"` nos 13 ícones decorativos que faltavam (menu, lista do Sobre e Contatos).
+- Hero com `aria-label="Apresentação"`, que vira uma região nomeada (corrige a regra `region`) sem mudar o layout.
+- Contatos: `h4` → `h3` (corrige `heading-order`).
+
+**`assets/css/style.css`**
+- Cor dos links de `#149ddd` para `#0e70a1` (hover `#0b5f86`): contraste 5,45:1 no branco, 5,12:1 no `#f5f8fd` e 4,77:1 no `#dff3fc`. O hover antes ficava mais claro (`#37b3ed`, 2,38:1); agora fica mais escuro.
+- Links dentro de parágrafos do `#main` sublinhados (corrige `link-in-text-block`, que apareceu depois do escurecimento: 2,7:1 em relação ao texto).
+- `:focus-visible` com outline de 3 px (`#0e70a1`; branco dentro do header escuro). Saiu o `outline: none !important` do botão de menu.
+- Estilo do link de pular (fora da tela até receber foco).
+- Abaixo de 1200 px, o `#header` fechado recebe `visibility: hidden`, o que tira os links ocultos da ordem de tabulação.
+- `.contact .info h4` → `h3`.
+- Bloco `@media (prefers-reduced-motion: reduce)` que zera transições, animações e o `scroll-behavior`.
+
+**`assets/js/main.js`**
+- `setMobileNav(open)` centraliza o estado do menu: classe do body, `aria-expanded`, `aria-label` e ícone (antes eram dois trechos duplicados que alternavam classes).
+- Esc fecha o menu e devolve o foco ao botão.
+- Ao ativar um link do menu, o foco vai para a seção de destino (`tabindex="-1"` adicionado sob demanda).
+- `prefers-reduced-motion`: Typed mostra o texto estático, o AOS fica desativado (`disable`) e a rolagem é instantânea.
+
+### Decisões tomadas na etapa
+
+- **Não mover o hero para dentro do `<main>`:** mudaria o layout (margem de 300 px do `#main` no desktop). Optei pela região nomeada.
+- **Nova cor dos links, global e não só em `#main`:** os outros links já têm cor explícita (menu, ícones sociais, contato), então o efeito visual ficou restrito aos 2 links em texto (confirmado pelo diff de pixels).
+- **Sem armadilha de foco (focus trap) no menu mobile aberto:** o menu é um painel lateral, não um diálogo modal; Esc fecha, e o conteúdo continua visível ao lado.
+
+### Testes e resultados
+
+Veja o detalhe em `STATUS.md`. Resumo: axe 0 violações; Lighthouse Accessibility 100 (×3, antes 93); teclado, movimento reduzido e regressão funcional PASS; diferenças visuais só nos 2 links em texto (intencionais).
+
+### Pontos que exigem atenção
+
+- **TEST-010 com leitor de tela real (NVDA/Orca) não foi executado.** Foi aproximado pela árvore de acessibilidade do Chromium.
+- **Mudança visual:** os links em texto ficaram mais escuros e sublinhados.
+- **Badge do LinkedIn:** aparece na árvore de acessibilidade como um segundo link "Natanael Junior", com o mesmo nome do link da página inicial. Isso já existia; a remoção do badge está no STEP-010.
+- **STEP-001 ainda não executado:** o `mailto` continua com `gmai.com` (PEND-01).
+
+---
+
+## REV-STEP-006-01 — Parecer da revisão
+
+- **Data:** 2026-12-11
+- **Skill:** `/dev-review`
+- **Etapa:** STEP-006 (`IMPLEMENTED` → **`APPROVED`**, com recomendações)
+- **Escopo:** diff não commitado em `index.html`, `assets/css/style.css` e `assets/js/main.js` (base `03e614e`).
+- **Limitação de independência:** a revisão foi feita na mesma sessão da implementação, e os agentes especializados não foram acionados (o usuário não pediu). Para mitigar, a revisão cobriu de propósito estados que a implementação **não** testou.
+
+### Lacunas dos testes da implementação, cobertas pela revisão
+
+- O axe da implementação rodou em 360 px só com o menu **fechado**. Nesse estado o `#header` fica com `visibility: hidden` e sai da auditoria, então o menu mobile nunca foi auditado.
+- Não houve auditoria em 768 px, com movimento reduzido ou com o Lighthouse em perfil desktop.
+- Não houve verificação de foco visível em **todos** os elementos focáveis, nem do caminho do Tab depois do último link do menu aberto.
+
+### Verificações executadas pela revisão
+
+| Verificação | Resultado |
+|---|---|
+| axe, 360 px com o menu aberto | **0 violações** |
+| axe, 768 px com o menu fechado | 0 violações (a 1ª medição deu `color-contrast` ×41 por estar no meio da transição de opacidade do AOS; com 1,5 s de espera, 0. Falso positivo de tempo, não defeito) |
+| axe, 768 px com o menu aberto | **0 violações** |
+| axe, 1280 px com movimento reduzido | **0 violações** |
+| Lighthouse Accessibility, perfil **desktop** | **100**, nenhuma auditoria falhando |
+| Foco visível em todos os elementos alcançáveis pelo Tab (11 em 360 px, 21 em 1280 px) | Todos com outline ≥ 2 px e dentro da tela depois da rolagem (as medições "fora da tela" com 250 ms eram a rolagem suave em andamento; com 1,2 s, todos visíveis). Exceção observada: REV-010 |
+| Link de pular no desktop | Enter foca `#main`, que fica no topo da tela (top = 0 px); o próximo Tab vai para o 1º link do conteúdo ("Curso em Vídeo"). **PASS** |
+| Hover do link em texto | `rgb(11,95,134)` sublinhado, contraste ≥ 7:1. **PASS** |
+| Tab depois do último link do menu aberto | 360 px: foco em "Curso em Vídeo" com **2 de 3 pontos cobertos pelo menu**, que continua aberto. 768 px: 0 de 3 cobertos. Veja REV-009 |
+
+### Verificação dos critérios
+
+| Critério | Evidência | Resultado |
+|---|---|---|
+| 0 violações serious/critical no axe (TEST-009) | Implementação (360 e 1280 px com o menu fechado) + revisão (menu aberto em 360/768, 768 fechado, movimento reduzido) | PASS |
+| Lighthouse Accessibility ≥ 95 (REQ-014) | Mobile 100 ×3 (implementação) e desktop 100 (revisão) | PASS |
+| Navegação completa só pelo teclado (TEST-010) | Link de pular, menu (Enter/Esc/aria-expanded), navegação e foco visível | PASS, com a ressalva REV-009 |
+| `alt` descritivo, nomes acessíveis, botão de menu operável, foco visível (REQ-008) | Árvore de acessibilidade e diff | PASS |
+| TEST-010 com leitor de tela real | — | Não executado (aproximado pela árvore de acessibilidade); limitação registrada |
+
+### Apontamentos
+
+#### REV-009 — O foco pode ir para trás do menu mobile aberto
+
+- **Categoria:** acessibilidade
+- **Severidade:** LOW
+- **Local:** `assets/js/main.js` (`setMobileNav`), comportamento abaixo de 1200 px
+- **Descrição:** com o menu aberto, o Tab depois do último link do menu leva o foco para o conteúdo da página, mas o menu continua aberto por cima.
+- **Evidência:** em 360 px, o foco cai em "Curso em Vídeo" com 2 de 3 pontos de amostra cobertos pelo `#header`; na captura, só o trecho "em" do link fica visível. Em 768 px não há sobreposição.
+- **Impacto:** quem navega pelo teclado num celular ou numa janela estreita perde de vista onde está o foco até fechar o menu. Não falha o WCAG 2.1 AA (alvo do roadmap), nem o 2.4.11 do WCAG 2.2 AA (o foco está parcialmente visível). Falha o 2.4.12 (AAA).
+- **Recomendação:** fechar o menu quando o foco sair do `#header` e do botão (um evento `focusout` que chama `setMobileNav(false)`). É mais simples que uma armadilha de foco e coerente com a decisão de não tratar o menu como modal.
+
+#### REV-010 — Link do ícone de e-mail tem caixa de tamanho zero
+
+- **Categoria:** acessibilidade / robustez
+- **Severidade:** INFO
+- **Local:** `index.html`, `.contact .info .email > a` (ícone com `float`)
+- **Evidência:** `getClientRects()` = `[74,415,0,0]`. No Chromium, o contorno de foco é desenhado em volta do ícone (captura conferida), então hoje o foco fica visível; o comportamento em outros navegadores não foi verificado.
+- **Recomendação:** dar `display: inline-block` (ou `block`) ao `<a>`, de preferência quando o STEP-001 refizer os links de contato.
+
+#### REV-011 — O foco vai para a seção inteira ao navegar pelo menu
+
+- **Categoria:** acessibilidade
+- **Severidade:** INFO
+- **Descrição:** `target.focus()` foca a `<section>`, que não tem nome acessível. Alguns leitores de tela podem ler a seção inteira ou nada específico.
+- **Recomendação (opcional):** focar o título `h2` da seção (com `tabindex="-1"`) em vez da seção.
+
+### Segurança
+
+Sem impacto. Só marcação, CSS e manipulação de foco e atributos ARIA no cliente; nenhuma entrada de dados, integração ou script externo novo.
+
+### Performance
+
+Impacto desprezível: ~2 KB a mais de CSS e JS. Com movimento reduzido, Typed e AOS deixam de rodar, o que é até positivo.
+
+### Riscos residuais
+
+- REV-009 (LOW): foco parcialmente coberto pelo menu aberto em telas estreitas.
+- Leitor de tela real (NVDA/Orca) não testado.
+- As alterações **não foram commitadas**.
+
+### Parecer final
+
+**`APPROVED`** (com recomendações: `APPROVED_WITH_RECOMMENDATIONS`).
+
+Todos os critérios de aceitação do STEP-006 foram validados, incluindo os estados não cobertos pela implementação. Não há apontamentos CRITICAL, HIGH ou MEDIUM. REV-009 (LOW) é recomendado, com correção de poucas linhas, mas não impede a aprovação; REV-010 e REV-011 são opcionais.
+
+---
+
+## STEP-006 — Correção do REV-009 e verificação
+
+- **Data:** 2026-12-11. Solicitado pelo autor: "Corrija o REV-009 e depois faça commit e push".
+- **Alteração:** `assets/js/main.js`. Um listener `focusout` no `#header` fecha o menu mobile quando o foco vai para um elemento fora do menu e fora do botão. Só age quando há um destino real de foco (`relatedTarget`), para não fechar ao clicar numa área não focável do menu nem ao trocar de aba.
+- **Verificação** (Playwright, 360 e 768 px):
+
+| Cenário | Esperado | Resultado |
+|---|---|---|
+| Tab depois do último link do menu | Menu fecha; botão `aria-expanded=false` com o ícone ☰; foco visível | PASS: foco em "Curso em Vídeo", **0/3 pontos cobertos** (antes 2/3 em 360 px) |
+| Shift+Tab do 1º item do menu para o botão | Menu continua aberto | PASS |
+| Clique com o mouse na foto dentro do menu | Menu continua aberto | PASS |
+| Esc com o foco num link do menu | Fecha e devolve o foco ao botão | PASS |
+| Botão pelo mouse (abrir/fechar) | Alterna e sincroniza `aria-expanded` e ícone | PASS |
+| Clique em link do menu | Fecha, rola e foca a seção | PASS |
+| Regressão funcional (3 tamanhos) | Igual à linha de base | PASS, 0 erros, 0 falhas locais |
+| axe: 360 aberto, 768 aberto, 768 fechado (com espera de 1,5 s) e 1280 com movimento reduzido | 0 violações | PASS |
+| `html-validate`, `node --check` | 0 erros | PASS |
+
+- **Situação do REV-009:** **resolvido**. REV-010 e REV-011 (INFO) continuam abertos e são opcionais.
+- **Nota de processo:** a verificação da correção foi feita na mesma sessão, sem uma nova chamada formal do `/dev-review`, porque o autor pediu commit e push logo depois da correção. O escopo é de 11 linhas num único arquivo, coberto pelos cenários acima.

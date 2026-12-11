@@ -61,13 +61,18 @@
   onscroll(document, navbarlinksActive)
 
   /**
+   * Respeita a preferência do sistema por movimento reduzido
+   */
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  /**
    * Scrolls to an element with header offset
    */
   const scrollto = (el) => {
     let elementPos = select(el).offsetTop
     window.scrollTo({
       top: elementPos,
-      behavior: 'smooth'
+      behavior: reduceMotion ? 'auto' : 'smooth'
     })
   }
 
@@ -90,27 +95,58 @@
   /**
    * Mobile nav toggle
    */
+  const navToggle = select('.mobile-nav-toggle')
+  const isMobileNavOpen = () => select('body').classList.contains('mobile-nav-active')
+  const setMobileNav = (open) => {
+    select('body').classList.toggle('mobile-nav-active', open)
+    if (!navToggle) return
+    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false')
+    navToggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu')
+    const icon = navToggle.querySelector('i')
+    icon.classList.toggle('bi-list', !open)
+    icon.classList.toggle('bi-x', open)
+  }
+
   on('click', '.mobile-nav-toggle', function(e) {
-    select('body').classList.toggle('mobile-nav-active')
-    this.classList.toggle('bi-list')
-    this.classList.toggle('bi-x')
+    setMobileNav(!isMobileNavOpen())
+  })
+
+  // Fecha o menu quando o foco sai dele (ex.: Tab depois do último link),
+  // para o foco não ficar escondido atrás do painel aberto
+  const header = select('#header')
+  if (header) {
+    header.addEventListener('focusout', (e) => {
+      const next = e.relatedTarget
+      if (isMobileNavOpen() && next && !header.contains(next) && next !== navToggle) {
+        setMobileNav(false)
+      }
+    })
+  }
+
+  // Esc fecha o menu e devolve o foco ao botão
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isMobileNavOpen()) {
+      setMobileNav(false)
+      navToggle.focus()
+    }
   })
 
   /**
    * Scrool with ofset on links with a class name .scrollto
    */
   on('click', '.scrollto', function(e) {
-    if (select(this.hash)) {
+    let target = select(this.hash)
+    if (target) {
       e.preventDefault()
 
-      let body = select('body')
-      if (body.classList.contains('mobile-nav-active')) {
-        body.classList.remove('mobile-nav-active')
-        let navbarToggle = select('.mobile-nav-toggle')
-        navbarToggle.classList.toggle('bi-list')
-        navbarToggle.classList.toggle('bi-x')
+      if (isMobileNavOpen()) {
+        setMobileNav(false)
       }
       scrollto(this.hash)
+
+      // Move o foco para a seção, para quem navega por teclado ou leitor de tela
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1')
+      target.focus({ preventScroll: true })
     }
   }, true)
 
@@ -132,13 +168,17 @@
   if (typed) {
     let typed_strings = typed.getAttribute('data-typed-items')
     typed_strings = typed_strings.split(',')
-    new Typed('.typed', {
-      strings: typed_strings,
-      loop: true,
-      typeSpeed: 100,
-      backSpeed: 50,
-      backDelay: 2000
-    });
+    if (reduceMotion) {
+      typed.textContent = typed_strings[0]
+    } else {
+      new Typed('.typed', {
+        strings: typed_strings,
+        loop: true,
+        typeSpeed: 100,
+        backSpeed: 50,
+        backDelay: 2000
+      });
+    }
   }
 
   /**
@@ -149,7 +189,8 @@
       duration: 1000,
       easing: 'ease-in-out',
       once: true,
-      mirror: false
+      mirror: false,
+      disable: reduceMotion
     })
   });
 

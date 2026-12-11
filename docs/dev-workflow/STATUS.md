@@ -2,7 +2,7 @@
 
 **Planejamento:** `APPROVED` (aprovado pelo autor em 2026-12-11)
 **Última atualização:** 2026-12-11
-**Etapa atual:** STEP-004 — `APPROVED` (REV-STEP-004-01; commitado e publicado na `main`, a pedido do autor)
+**Etapa atual:** STEP-006 — `APPROVED` (REV-STEP-006-01; REV-009 corrigido e verificado; commitado e publicado na `main`)
 
 ## Etapas
 
@@ -13,7 +13,7 @@
 | STEP-003 | HTML válido e consistente | 1 — Correções críticas | **APPROVED** (DONE_WITH_EXCEPTIONS: TEST-005 → STEP-011) | — |
 | STEP-004 | Remover resíduos do template e dependências | 2 — Limpeza | **APPROVED** | — |
 | STEP-005 | SEO e metadados | 3 — Qualidade técnica | PENDING | PEND-05 (parcial) |
-| STEP-006 | Acessibilidade | 3 — Qualidade técnica | PENDING (parcialmente adiantada no STEP-003) | — |
+| STEP-006 | Acessibilidade | 3 — Qualidade técnica | **APPROVED** | — |
 | STEP-007 | Privacidade dos dados pessoais | 3 — Qualidade técnica | PENDING | PEND-02 |
 | STEP-008 | Seção Portfólio em cards | 4 — Conteúdo | PENDING | PEND-04 |
 | STEP-009 | Atualizar conteúdo profissional | 4 — Conteúdo | PENDING | PEND-04 |
@@ -60,6 +60,25 @@
 | TEST-004 | `npx html-validate@9 index.html` | Node v24.15.0 | **PASS**: 0 erros |
 | — | `node --check assets/js/main.js` | Node v24.15.0 | **PASS** |
 
+## STEP-006 — Registro de execução
+
+- **Requisitos:** REQ-008, REQ-014.
+- **Arquivos modificados:** `index.html`, `assets/css/style.css`, `assets/js/main.js`. Ainda não commitado (base `03e614e`).
+
+### Testes executados
+
+| Teste | Comando / método | Ambiente | Resultado |
+|---|---|---|---|
+| TEST-009 | axe-core 4 (regras wcag2a/aa, wcag21a/aa, wcag22aa, best-practice) via Playwright em 360 e 1280 px | Chromium headless 1255 | **PASS**: 0 violações (linha de base: `color-contrast` serious ×2, `heading-order` ×1, `region` ×2) |
+| TEST-012 (só a parte de acessibilidade) | `npx lighthouse@12 --only-categories=accessibility`, mobile, 3 execuções | Chromium 1255 | **PASS**: 100 / 100 / 100 (linha de base: 93) |
+| TEST-010 (teclado) | Playwright: Tab, Enter, Esc em 360 e 1280 px | Chromium headless | **PASS**: o 1º Tab foca o link de pular, que fica visível no topo (top 15 px) e leva o foco ao `<main>`; com o menu fechado, 0 de 40 Tabs caem no header oculto; o botão abre e fecha pelo teclado (`aria-expanded`, rótulo e ícone sincronizados); Esc fecha e devolve o foco ao botão; Enter em "Contatos" rola, fecha o menu e foca `#contact`; foco visível de 3 px (branco no header, `#0e70a1` no conteúdo) |
+| TEST-010 (leitor de tela) | Árvore de acessibilidade do Chromium (`ariaSnapshot`) | Chromium headless | **PASS (aproximação)**: botão "Abrir menu"/"Fechar menu" `[expanded]`, foto com alt, ícones sociais com nome, landmarks header/nav/região "Apresentação"/main/footer. **Não foi executado com NVDA/Orca de verdade.** |
+| Movimento reduzido | Playwright com `reducedMotion: 'reduce'` | Chromium headless | **PASS**: Typed estático ("Eu sou Desenvolvedor Web"), 0 elementos AOS ocultos, rolagem instantânea |
+| TEST-007 / regressão funcional | Script de comportamento do STEP-004 contra a linha de base `03e614e` | Chromium headless | **PASS**: resultados idênticos nos 3 tamanhos; 0 erros; 0 falhas locais |
+| TEST-013 | Diff de pixels contra `03e614e` (6 seções × 3 tamanhos + header) e do botão de menu | Chromium headless | **PASS**: só mudaram Sobre e Resumo (os 2 links em texto, agora mais escuros e sublinhados, mudança intencional); as demais 14 capturas e o botão de menu com 0 px de diferença |
+| TEST-004 | `npx html-validate@9 index.html` | Node v24.15.0 | **PASS**: 0 erros |
+| — | `node --check assets/js/main.js` | Node v24.15.0 | **PASS** |
+
 ## Bloqueios conhecidos
 
 | ID | Descrição | Afeta |
@@ -86,6 +105,9 @@
 
 - **REV-STEP-004-01** (2026-12-11): `APPROVED` (com recomendações). Todos os critérios PASS. Apontamentos INFO: REV-006 (aparência dos ícones, **aceita pelo autor em 2026-12-11**), REV-007 (URLs removidas retornam 404), REV-008 (CSS do Portfólio reservado para o STEP-008).
 
+- **REV-STEP-006-01** (2026-12-11): `APPROVED` (com recomendações). Critérios PASS, incluindo os estados que a implementação não testou (menu aberto, 768 px, movimento reduzido, Lighthouse desktop 100). REV-009 (LOW): o foco podia ficar atrás do menu mobile aberto. **Corrigido** com `focusout` e verificado (veja `REVIEW.md`). REV-010 e REV-011 (INFO): opcionais.
+
 ## Próxima ação recomendada
 
-1. Próximas etapas sem pendências: STEP-006 (acessibilidade), STEP-010 (performance) e STEP-011 (CI). STEP-001 e STEP-002 aguardam PEND-01 e PEND-03.
+1. Próximas etapas sem pendências: STEP-010 (performance) e STEP-011 (CI).
+2. STEP-001 e STEP-002 aguardam PEND-01 (e-mail/LinkedIn corretos) e PEND-03 (crédito do template).

@@ -25,15 +25,18 @@
 
 <body>
 
+  <a href="#main" class="skip-link">Pular para o conteúdo</a>
+
   <!-- ======= Mobile nav toggle button ======= -->
-  <i class="bi bi-list mobile-nav-toggle d-xl-none"></i>
+  <button type="button" class="mobile-nav-toggle d-xl-none" aria-label="Abrir menu" aria-expanded="false"
+    aria-controls="header"><i class="bi bi-list" aria-hidden="true"></i></button>
 
   <!-- ======= Header ======= -->
   <header id="header">
     <div class="d-flex flex-column">
 
       <div class="profile">
-        <img src="assets/img/profile-img.jpg" alt="">
+        <img src="assets/img/profile-img.jpg" alt="Foto de Natanael Junior">
         <p class="site-name text-light"><a href="index.html">Natanael Junior</a></p>
         <div class="social-links mt-3 text-center">
           <a href="https://www.facebook.com/natan.rocha.3517" class="facebook" aria-label="Facebook"><i class="bi bi-facebook" aria-hidden="true"></i></a>
@@ -45,12 +48,12 @@
 
       <nav id="navbar" class="nav-menu navbar">
         <ul>
-          <li><a href="#hero" class="nav-link scrollto active"><i class="bi bi-house"></i> <span>Início</span></a></li>
-          <li><a href="#about" class="nav-link scrollto"><i class="bi bi-person"></i> <span>Sobre</span></a></li>
-          <li><a href="#resume" class="nav-link scrollto"><i class="bi bi-file-earmark"></i> <span>Resumo</span></a></li>
-          <li><a href="#portfolio" class="nav-link scrollto"><i class="bi bi-journal-richtext"></i>
+          <li><a href="#hero" class="nav-link scrollto active"><i class="bi bi-house" aria-hidden="true"></i> <span>Início</span></a></li>
+          <li><a href="#about" class="nav-link scrollto"><i class="bi bi-person" aria-hidden="true"></i> <span>Sobre</span></a></li>
+          <li><a href="#resume" class="nav-link scrollto"><i class="bi bi-file-earmark" aria-hidden="true"></i> <span>Resumo</span></a></li>
+          <li><a href="#portfolio" class="nav-link scrollto"><i class="bi bi-journal-richtext" aria-hidden="true"></i>
               <span>Portfolio</span></a></li>
-          <li><a href="#contact" class="nav-link scrollto"><i class="bi bi-envelope"></i> <span>Contatos</span></a></li>
+          <li><a href="#contact" class="nav-link scrollto"><i class="bi bi-envelope" aria-hidden="true"></i> <span>Contatos</span></a></li>
           <li><div class="badge-base LI-profile-badge" data-locale="pt_BR" data-size="medium" data-theme="dark" data-type="VERTICAL" data-vanity="natanael-junior-rocha-de-souza" data-version="v1">
             <a class="badge-base__link LI-simple-link" href="https://br.linkedin.com/in/natanael-junior-rocha-de-souza?trk=profile-badge">Natanael Junior</a>
             </div></li>
@@ -60,14 +63,14 @@
   </header><!-- End Header -->
 
   <!-- ======= Hero Section ======= -->
-  <section id="hero" class="d-flex flex-column justify-content-center align-items-center">
+  <section id="hero" class="d-flex flex-column justify-content-center align-items-center" aria-label="Apresentação">
     <div class="hero-container" data-aos="fade-in">
       <h1>Natanael Junior</h1>
       <p><span class="typed" data-typed-items="Eu sou Desenvolvedor Web"></span></p>
     </div>
   </section><!-- End Hero -->
 
-  <main id="main">
+  <main id="main" tabindex="-1">
 
     <!-- ======= Sobre Section ======= -->
     <section id="about" class="about">
@@ -86,25 +89,25 @@
 
         <div class="row">
           <div class="col-lg-4" data-aos="fade-right">
-            <img src="assets/img/profile-img.jpg" class="img-fluid" alt="">
+            <img src="assets/img/profile-img.jpg" class="img-fluid" alt="Natanael Junior sorrindo, ao ar livre">
           </div>
           <div class="col-lg-8 pt-4 pt-lg-0 content" data-aos="fade-left">
             <h3>Desenvolvedor Web</h3>
             <div class="row">
               <div class="col-lg-6">
                 <ul>
-                  <li><i class="bi bi-chevron-right"></i> <strong>Aniversário</strong> <span>17 outubro 2002</span></li>
-                  <li><i class="bi bi-chevron-right"></i> <strong>Telefone:</strong> <span>+55 (18) 99725-2812</span>
+                  <li><i class="bi bi-chevron-right" aria-hidden="true"></i> <strong>Aniversário</strong> <span>17 outubro 2002</span></li>
+                  <li><i class="bi bi-chevron-right" aria-hidden="true"></i> <strong>Telefone:</strong> <span>+55 (18) 99725-2812</span>
                   </li>
-                  <li><i class="bi bi-chevron-right"></i> <strong>Cidade:</strong> <span>Presidente Prudente, São
+                  <li><i class="bi bi-chevron-right" aria-hidden="true"></i> <strong>Cidade:</strong> <span>Presidente Prudente, São
                       Paulo</span></li>
                 </ul>
               </div>
               <div class="col-lg-6">
                 <ul>
-                  <li><i class="bi bi-chevron-right"></i> <strong>Idade:</strong> <span>20</span></li>
-                  <li><i class="bi bi-chevron-right"></i> <strong>Grau:</strong> <span>Junior</span></li>
-                  <li><i class="bi bi-chevron-right"></i> <strong>Email:</strong> <span>Juniornatan986@gmail.com</span>
+                  <li><i class="bi bi-chevron-right" aria-hidden="true"></i> <strong>Idade:</strong> <span>20</span></li>
+                  <li><i class="bi bi-chevron-right" aria-hidden="true"></i> <strong>Grau:</strong> <span>Junior</span></li>
+                  <li><i class="bi bi-chevron-right" aria-hidden="true"></i> <strong>Email:</strong> <span>Juniornatan986@gmail.com</span>
                   </li>
                 </ul>
               </div>
@@ -237,8 +240,8 @@
         <div class="row" data-aos="fade-in">
           <div class="info">
             <div class="address">
-              <i class="bi bi-geo-alt"></i>
-              <h4>Localização:</h4>
+              <i class="bi bi-geo-alt" aria-hidden="true"></i>
+              <h3>Localização:</h3>
               <p>Presidente Prudent, SP, 19036156</p>
             </div>
 
@@ -246,15 +249,15 @@
               <a href="mailto:juniornatan986@gmai.com?" aria-label="Enviar e-mail">
                 <i class="bi bi-envelope" aria-hidden="true"></i>
               </a>
-              <h4>Email:</h4>
+              <h3>Email:</h3>
               <a href="mailto:juniornatan986@gmai.com?">
                 <p>Juniornatan986@gmai.com</p>
               </a>
             </div>
 
             <div class="phone">
-              <i class="bi bi-phone"></i>
-              <h4>Telefone:</h4>
+              <i class="bi bi-phone" aria-hidden="true"></i>
+              <h3>Telefone:</h3>
               <p>+55 (18) 99725-2812</p>
             </div>
           </div>

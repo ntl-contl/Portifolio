@@ -14,13 +14,52 @@ body {
 }
 
 a {
-  color: #149ddd;
+  color: #0e70a1;
   text-decoration: none;
 }
 
 a:hover {
-  color: #37b3ed;
+  color: #0b5f86;
   text-decoration: none;
+}
+
+/* Links dentro de texto corrido: sublinhado para não depender só da cor */
+#main p a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Foco visível para navegação por teclado */
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid #0e70a1;
+  outline-offset: 2px;
+}
+
+#header a:focus-visible {
+  outline-color: #fff;
+}
+
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* Link "Pular para o conteúdo": aparece só ao receber foco */
+.skip-link {
+  position: absolute;
+  left: 15px;
+  top: -60px;
+  z-index: 10000;
+  padding: 10px 18px;
+  background: #fff;
+  color: #040b14;
+  font-weight: 600;
+  border-radius: 4px;
+  transition: top 0.2s;
+}
+
+.skip-link:focus {
+  top: 15px;
 }
 
 h1,
@@ -134,6 +173,11 @@ h6 {
 @media (max-width: 1199px) {
   #header {
     left: -300px;
+    visibility: hidden;
+  }
+
+  .mobile-nav-active #header {
+    visibility: visible;
   }
 
   #main {
@@ -203,7 +247,7 @@ h6 {
   border: 0;
   font-size: 24px;
   transition: all 0.4s;
-  outline: none !important;
+  padding: 0;
   background-color: #149ddd;
   color: #fff;
   width: 40px;
@@ -604,7 +648,7 @@ section {
   transition: all 0.3s ease-in-out;
 }
 
-.contact .info h4 {
+.contact .info h3 {
   padding: 0 0 0 60px;
   font-size: 22px;
   font-weight: 600;
@@ -685,5 +729,19 @@ section {
     position: static;
     width: auto;
     padding-right: 20px 15px;
+  }
+}
+
+/*--------------------------------------------------------------
+# Movimento reduzido
+--------------------------------------------------------------*/
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
