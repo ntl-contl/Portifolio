@@ -131,7 +131,7 @@ Data de nascimento + telefone + CEP facilitam golpes e engenharia social e não 
 - (−) Dados permanecem no histórico do Git (RISK-006). Reescrever histórico é destrutivo e não será feito sem autorização explícita.
 
 ### Status
-PROPOSED
+ACCEPTED (2026-12-11, alternativa 1 escolhida pelo autor: "siga a recomendação"; aplicado no STEP-007)
 
 ---
 

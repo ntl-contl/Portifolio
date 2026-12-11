@@ -2,7 +2,7 @@
 
 **Planejamento:** `APPROVED` (aprovado pelo autor em 2026-12-11)
 **Última atualização:** 2026-12-11
-**Etapa atual:** STEP-005 — `APPROVED` (APPROVED_WITH_RECOMMENDATIONS, REV-STEP-005-01; não commitada; validações externas pendentes após o push). STEP-002 e o ajuste do Lighthouse CI publicados.
+**Etapa atual:** STEP-007 — `APPROVED` (REV-STEP-007-02; REV-033 resolvido); não commitada. STEP-005 `APPROVED` e publicada.
 
 ## Etapas
 
@@ -14,7 +14,7 @@
 | STEP-004 | Remover resíduos do template e dependências | 2 — Limpeza | **APPROVED** | — |
 | STEP-005 | SEO e metadados | 3 — Qualidade técnica | **APPROVED** (com recomendações) | REV-STEP-005-01; PEND-05 (parcial) |
 | STEP-006 | Acessibilidade | 3 — Qualidade técnica | **APPROVED** | — |
-| STEP-007 | Privacidade dos dados pessoais | 3 — Qualidade técnica | PENDING | PEND-02 |
+| STEP-007 | Privacidade dos dados pessoais | 3 — Qualidade técnica | **APPROVED** | REV-STEP-007-02 |
 | STEP-008 | Seção Portfólio em cards | 4 — Conteúdo | PENDING | PEND-04 |
 | STEP-009 | Atualizar conteúdo profissional | 4 — Conteúdo | PENDING | PEND-04 |
 | STEP-010 | Performance | 3 — Qualidade técnica | **APPROVED** | REV-STEP-010-01 |
@@ -202,6 +202,26 @@ Verificação dos links externos de `index.html`: `https://github.com/natanael98
 | Preview de Open Graph | **pendente**: exige o site publicado e um validador externo (Facebook/LinkedIn/opengraph) |
 
 - **Limitações:** o Pages publica o site em `/Portifolio/`, e `robots.txt`/`sitemap.xml` só têm efeito para buscadores na raiz do domínio (`ntl-contl.github.io/robots.txt`), que não é deste repositório; ficam como boa prática e prontos para um domínio próprio. O Lighthouse local não valida `canonical` contra a URL real.
+
+## STEP-007 — Registro de execução
+
+- **Requisitos:** REQ-009, REQ-004 (parcial). **Teste:** TEST-011. **Decisão do autor (PEND-02):** seguir a recomendação do roadmap (ADR-005, alternativa 1 → ACCEPTED).
+- **Arquivos (não commitados):** `index.html`, `assets/css/style.css` (1 seletor morto removido), `docs/dev-workflow/DECISIONS.md`.
+- **Removido do HTML:** data de nascimento completa, idade, telefone (3 ocorrências: Sobre, Resumo e Contatos) e CEP completo (que estava em Contatos, num formato sem hífen; corrijo uma afirmação anterior em que eu disse não haver CEP). A lista duplicada do Resumo (cidade, telefone e e-mail) foi removida. Os valores literais não são repetidos nesta documentação de propósito (o repositório é público).
+- **Mantido:** cidade e estado ("Presidente Prudente, SP", com o erro "Prudent" corrigido em Contatos) em Sobre e Contatos; grau; e-mail somente em Contatos (a duplicação em Sobre e Resumo saiu). O e-mail continua clicável (`mailto:`).
+- **Testes:**
+
+| Teste | Resultado |
+|---|---|
+| TEST-011: texto visível sem telefone, nascimento, idade, CEP (360 e 1280 px) | `false` nos quatro; e-mail aparece 1 vez → PASS |
+| Busca pelos valores literais de telefone, CEP e data de nascimento, e pelos termos "Idade", "Aniversário" e "Telefone", em `index.html` e no repositório inteiro, incluindo `docs/` (exceto `.git`) | 0 ocorrências → PASS (refeita depois de redigir esta documentação, após o REV-033) |
+| `html-validate` | 0 erros → PASS |
+| axe WCAG A/AA (360 e 1280) | 0 violações → PASS |
+| Lighthouse (2 execuções) | Acessibilidade 100, Boas práticas 100, SEO 100, Performance 96–97 → PASS |
+| Inspeção visual (Sobre e Contatos) | layout íntegro, sem espaços quebrados → PASS |
+
+- **RISCO CONHECIDO (RISK-006):** o histórico do Git (público) e os commits anteriores continuam com telefone, data de nascimento e CEP. Remover da página não os apaga de lá. Reescrever o histórico seria destrutivo e não foi feito; o autor deve decidir se quer isso (e, de qualquer forma, o telefone já pode ter sido copiado).
+- **Observação de conteúdo:** a seção Sobre ficou curta (cidade e grau); o STEP-008/009 pode enriquecê-la.
 
 ## Bloqueios conhecidos
 

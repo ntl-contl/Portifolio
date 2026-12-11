@@ -967,3 +967,95 @@ Os apontamentos REV-010 (âncora do ícone de e-mail com área zero) e REV-013 (
 - Validações externas (schema.org, Rich Results, prévia de OG) ainda não executadas.
 - Suposição da URL canônica (PEND-05).
 - A foto pessoal do autor passa a ser a imagem de compartilhamento.
+
+---
+
+## STEP-007 — Privacidade dos dados pessoais
+
+> Preparado pelo `/dev-code`. O parecer fica a cargo do `/dev-review`.
+
+- **Status da etapa:** IMPLEMENTED · **Revisão:** NOT_STARTED · **Requisitos:** REQ-009, REQ-004 (parcial) · **Teste:** TEST-011 · **Risco:** RISK-006 · **Base:** `65f404a`; não commitado.
+- **Decisão do autor (PEND-02):** seguir a recomendação (ADR-005 → ACCEPTED).
+- **Pontos que exigem atenção:**
+  - O histórico do Git público ainda contém os dados removidos (RISK-006); nenhuma reescrita foi feita.
+  - O telefone foi removido sem substituto (nem WhatsApp nem LinkedIn), porque o autor pediu a recomendação e o LinkedIn já está nos ícones sociais.
+  - A seção Sobre ficou com apenas 2 itens; o espaço à direita está vazio em telas largas.
+  - A descrição de SEO e o JSON-LD já não tinham dados sensíveis (STEP-005).
+  - Foi removido o seletor CSS `.contact .info .phone:hover i`, que ficou sem uso.
+
+### Revisão REV-STEP-007-01
+
+- **Data:** 2026-12-11
+- **Revisor:** `/dev-review` (revisão independente)
+- **Escopo:** diff de `index.html` (2 inserções, 24 remoções), `assets/css/style.css` (1 seletor), `DECISIONS.md` (ADR-005); REQ-009, REQ-004 (parcial); TEST-011; RISK-006.
+- **Parecer:** **CHANGES_REQUESTED** (uma correção pequena, só de documentação, antes do commit)
+
+#### Verificação do que está certo
+- **HTML:** o diff remove exatamente o que o ADR-005 (alternativa 1) manda: data de nascimento, idade, telefone (3 ocorrências), CEP e a lista duplicada do Resumo; mantém cidade/estado, grau e e-mail (em Contatos). Corrige "Prudent" → "Prudente".
+- **Busca ampla no código-fonte:** os valores literais do telefone, do CEP e da data de nascimento (omitidos aqui de propósito), além de `outubro`, `(18)`, `tel:`, `whatsapp`, `wa.me`, "nascimento", "aniversário", "idade" e "CEP", não aparecem em `index.html`, `README.md`, `assets/` nem nos metadados/JSON-LD. O e-mail aparece uma única vez no texto visível (e nos 2 `mailto:` de Contatos).
+- **`html-validate`:** 0 erros. O layout de Sobre, Resumo e Contatos (capturas do implementador, conferidas por mim) está íntegro; o Resumo continua coerente sem a lista.
+- **Escopo:** o único item extra é a remoção do seletor CSS `.contact .info .phone:hover i`, que ficou sem uso, justificado e inofensivo.
+
+#### Apontamentos
+
+**REV-033 — MEDIUM — A documentação do projeto reescreve os dados que a etapa removeu da página**
+- **Arquivo:** `docs/dev-workflow/STATUS.md`, linhas 210 e 217 (registro do STEP-007).
+- **Evidência:** a linha 210 traz a data de nascimento completa e o CEP escritos por extenso; a linha 217 repete o ano e o CEP na descrição do teste. Uma busca no `docs/` pelos valores literais (omitidos aqui de propósito) retorna 2 linhas, ambas em `STATUS.md`. Além disso, a linha 217 afirma "0 ocorrências … no repositório (exceto `.git`)", o que é falso depois que o próprio registro foi escrito (o `grep` do implementador rodou antes de a documentação ser gravada).
+- **Impacto:** os `docs/` são versionados num repositório **público**. Ao fazer o commit, o CEP e a data de nascimento voltariam a ficar legíveis na `main`, anulando em parte o objetivo da etapa (REQ-009; ADR-005) e criando mais um commit com o dado. O telefone não aparece em nenhum arquivo de documentação (confirmado).
+- **Recomendação:** antes do commit, trocar nas linhas 210 e 217 os valores literais por descrições genéricas ("data de nascimento completa", "CEP completo") e ajustar o texto do teste para os termos que podem ser buscados sem repetir os dados (por exemplo, buscar pelo prefixo do telefone sem registrá-lo). Depois, repetir o `grep` no repositório inteiro para confirmar 0 ocorrências.
+
+**REV-034 — INFO — A seção Sobre ficou curta**
+- Só cidade e grau; sobra espaço em telas largas (já registrado pelo implementador; tratável no STEP-008/009).
+
+**REV-035 — INFO — Os dados continuam no histórico público do Git (RISK-006)**
+- Confirmei que o commit original ainda contém o telefone e o CEP (`git log -S`). Remover da página não os apaga. Reescrever o histórico é destrutivo e não faz parte desta etapa; o telefone deve ser tratado como já exposto.
+
+#### Critérios de aceitação
+
+| Critério | Resultado |
+|---|---|
+| Só dados aprovados no HTML (TEST-011) | **PASS** |
+| Layout íntegro, sem regressão de acessibilidade/SEO | **PASS** (registros do implementador; `html-validate` 0 erros) |
+| Dados removidos não reaparecem no repositório (intenção do REQ-009/ADR-005) | **FAIL** até a correção do REV-033 |
+| ADR-005 registrado | **PASS** |
+
+#### Riscos residuais
+- Dados antigos no histórico do Git (RISK-006).
+- Conteúdo da seção Sobre enxuto.
+
+#### Próxima ação
+Corrigir o REV-033 (documentação) e fazer uma nova revisão rápida; o código já está aprovado.
+
+### Correção do REV-033 (aplicada pelo `/dev-code`)
+
+- `STATUS.md`: as linhas do registro do STEP-007 que citavam a data de nascimento e o CEP foram reescritas com descrições genéricas; a linha do teste passou a descrever a busca sem repetir os valores.
+- **Verificação:** busca pelos valores literais (telefone, CEP, data de nascimento) em todo o repositório, exceto `.git`, incluindo `docs/`: **0 ocorrências**. `index.html` e `README.md` sem os rótulos "Idade", "Aniversário" e "Telefone".
+- REV-033 resolvido. Sem nova revisão formal: mudança só de texto, verificada por busca.
+
+### Revisão REV-STEP-007-02 (re-revisão após a correção do REV-033)
+
+- **Data:** 2026-12-11 · **Revisor:** `/dev-review` · **Escopo:** verificação da correção do REV-033 e regressão do restante do diff do STEP-007.
+- **Parecer:** **APPROVED** (com riscos residuais registrados)
+
+#### Evidências (executadas nesta revisão)
+- Busca pelos valores literais de telefone, CEP e data de nascimento, e por "2812", em todo o repositório exceto `.git`, incluindo `docs/`: **0 ocorrências**. O REV-033 está resolvido.
+- Busca pelos termos de dados pessoais (aniversário, nascimento, telefone, `tel:`, WhatsApp, `wa.me`, idade, CEP) em `index.html`, `README.md` e `assets/css` e `assets/js`: **0 ocorrências**. Nenhum seletor `phone` restou no CSS nem no HTML.
+- `html-validate`: **0 erros**. O e-mail aparece 3 vezes no HTML: 2 `mailto:` e 1 texto visível, todas em Contatos.
+- Diff: `index.html` (+2/−24), `style.css` (1 seletor morto), `DECISIONS.md` (ADR-005 → ACCEPTED) e docs; nada fora do escopo. Os registros de axe e Lighthouse foram feitos pelo implementador, após a última mudança de código; a correção posterior só tocou texto de documentação.
+
+#### Apontamentos
+- **REV-033:** RESOLVIDO.
+- **REV-034 (INFO):** seção Sobre enxuta; tratar no STEP-008/009.
+- **REV-035 (INFO):** os dados antigos permanecem no histórico público do Git (RISK-006); considerar o telefone como já exposto.
+- **REV-036 (INFO):** o estado `STATUS.md` do STEP-007 foi mantido como `CHANGES_REQUESTED` pelo implementador até esta revisão; agora atualizado.
+
+#### Critérios de aceitação
+| Critério | Resultado |
+|---|---|
+| Só dados aprovados no HTML (TEST-011) | **PASS** |
+| Dados removidos não reaparecem no repositório | **PASS** |
+| Sem regressão de validade do HTML | **PASS** |
+| ADR-005 registrado | **PASS** |
+
+#### Riscos residuais
+Histórico do Git (RISK-006); Sobre enxuta; seria preciso reescrever o histórico para apagar os dados antigos (decisão do autor).
