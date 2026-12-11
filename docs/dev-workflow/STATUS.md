@@ -2,7 +2,7 @@
 
 **Planejamento:** `APPROVED` (aprovado pelo autor em 2026-12-11)
 **Última atualização:** 2026-12-11
-**Etapa atual:** STEP-008 — `APPROVED` (REV-STEP-008-01; REV-037 corrigido); publicada. STEP-007 `APPROVED` e publicada (`003f7d8`).
+**Etapa atual:** STEP-009 — `IN_PROGRESS` (grupo A aprovado com recomendações em REV-STEP-009-01; REV-041 LOW; grupo B, conteúdo, aguarda o autor). STEP-008 `APPROVED` e publicada (`6d5eddf`).
 
 ## Etapas
 
@@ -16,7 +16,7 @@
 | STEP-006 | Acessibilidade | 3 — Qualidade técnica | **APPROVED** | — |
 | STEP-007 | Privacidade dos dados pessoais | 3 — Qualidade técnica | **APPROVED** | REV-STEP-007-02 |
 | STEP-008 | Seção Portfólio em cards | 4 — Conteúdo | **APPROVED** (com recomendações) | REV-STEP-008-01 |
-| STEP-009 | Atualizar conteúdo profissional | 4 — Conteúdo | PENDING | PEND-04 |
+| STEP-009 | Atualizar conteúdo profissional | 4 — Conteúdo | **IN_PROGRESS** (grupo A aprovado; grupo B pendente) | REV-STEP-009-01 |
 | STEP-010 | Performance | 3 — Qualidade técnica | **APPROVED** | REV-STEP-010-01 |
 | STEP-011 | CI de qualidade (GitHub Actions) | 5 — Automação | **APPROVED** (com recomendações) | REV-STEP-011-02 (TEST-005/TEST-016 dependem da 1ª execução no GitHub) |
 | STEP-012 | README e documentação | 5 — Automação | **APPROVED** | REV-STEP-012-01 |
@@ -243,6 +243,24 @@ Verificação dos links externos de `index.html`: `https://github.com/natanael98
 | Inspeção visual (TEST-013) em 360 e 1280 px | cards íntegros → PASS |
 
 - **Pendências:** screenshots e demos reais (quando existirem, o card ganha a imagem WebP e o botão "Demo"); confirmação do texto das descrições; revisão independente.
+
+## STEP-009 — Registro de execução (parcial: grupo A)
+
+- **Requisitos:** REQ-003, REQ-004 (parcial), REQ-010 (não tocado). **Teste:** TEST-015. **Escopo autorizado pelo autor:** "Aplique o grupo A e mantenha o resto".
+- **Arquivos (não commitados):** `index.html`, `assets/js/main.js`.
+- **Aplicado (grupo A):** "Areas" → "Áreas"; "experiencia" → "experiência"; "Presitente" → "Presidente" (2×); "Infomática" → "Informática"; "diarias" → "diárias"; "Professional Experience" → "Experiência Profissional"; "Secretária de Mobilidade Urbana" → "Secretaria de Mobilidade Urbana"; "analisar" duplicado removido do texto da FATEC; copyright com ano (`<span id="year">2026</span>` no HTML como alternativa sem JS e atualização por 3 linhas em `main.js`, conforme ADR-007 alternativa 1).
+- **NÃO aplicado (grupo B, aguarda o autor):** "experiência de 1 ano" (dado temporal fixo; falta o ano de início), situação da FATEC ("2020 - atual"), habilidades por categoria, experiências fora de TI, texto do Sobre, botão de currículo em PDF. **Por isso o critério "nenhum dado temporal fixo desatualizado" ainda NÃO é atendido** e o STEP-009 continua em andamento.
+- **Testes:**
+
+| Teste | Resultado |
+|---|---|
+| `html-validate` | 0 erros → PASS |
+| Busca no texto renderizado pelos erros corrigidos (com e sem JS) | nenhum encontrado → PASS |
+| axe WCAG A/AA | 0 violações → PASS |
+| Erros de JS | 0 → PASS |
+| Ano do copyright | exibe 2026 com e sem JS; **não distingue** a atualização dinâmica, pois o ano atual coincide com o do HTML → limitação do teste |
+
+- **Pendências:** grupo B; revisão independente do grupo A; "Frontend" etc. continuam como estão.
 
 ## Bloqueios conhecidos
 

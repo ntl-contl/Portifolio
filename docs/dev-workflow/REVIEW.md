@@ -1120,3 +1120,52 @@ Liberar para commit, se o autor quiser; REV-037 pode ser corrigido antes (1 atri
 ### Correção do REV-037 (aplicada pelo `/dev-code`)
 
 - Removido o `data-aos="fade-up"` do bloco dos cards em `index.html`. Verificação: `opacity` do bloco = 1 e o primeiro card visível, com e sem JavaScript; `html-validate` 0 erros. REV-037 resolvido. As demais seções mantêm o `data-aos` (preexistente, fora do escopo).
+
+---
+
+## STEP-009 — Atualizar conteúdo profissional (parcial: grupo A)
+
+> Preparado pelo `/dev-code`. O parecer fica a cargo do `/dev-review`.
+
+- **Status da etapa:** IN_PROGRESS (grupo A pronto para revisão) · **Revisão:** NOT_STARTED · **Requisitos:** REQ-003, REQ-004 (parcial) · **Teste:** TEST-015 · **Base:** `6d5eddf`; não commitado.
+- **Pontos que exigem atenção:**
+  - O grupo B (conteúdo) não foi tocado por decisão do autor; o critério de dados temporais fixos continua pendente ("experiência de 1 ano").
+  - Verificar o `main.js` (3 linhas, `select('#year')`) e que o `id="year"` não colide com outro.
+  - O teste do ano dinâmico não prova a atualização (o ano atual é igual ao fixo no HTML); sugestão: testar com relógio simulado.
+  - "Secretaria" (repartição) substituiu "Secretária": correção de sentido, não só de grafia.
+
+### Revisão REV-STEP-009-01 (grupo A: ortografia e copyright)
+
+- **Data:** 2026-12-11 · **Revisor:** `/dev-review` · **Escopo:** diff de `index.html` (+10/−10) e `assets/js/main.js` (+6); REQ-003, REQ-004 (parcial); TEST-015; ADR-007 (alternativa 1). O grupo B (conteúdo) está fora desta revisão por decisão do autor.
+- **Parecer do grupo A:** **APPROVED_WITH_RECOMMENDATIONS.** **A etapa STEP-009 como um todo continua `IN_PROGRESS`**: o critério "nenhum dado temporal fixo desatualizado" segue **não atendido** ("experiência de 1 ano").
+
+#### Evidências (executadas por mim)
+- Diff linha a linha: as 9 correções do grupo A estão corretas e nada fora do escopo mudou. "Secretaria" (repartição) é a forma certa.
+- `html-validate`: 0 erros. `id="year"` único. `main.js`: usa o helper `select` já existente, com guarda `if (year)`; sem dependência nova.
+- **Ano dinâmico, com relógio simulado (Playwright `clock`):** em 2031 com JS o rodapé mostra **2031**; sem JS mostra o ano fixo do HTML (2026). A limitação que o implementador registrou está resolvida. Sem erros de JS.
+- axe A/AA: 0 violações. Typed.js e demais scripts seguem funcionando. Lighthouse mobile: 97 / 100 / 100 / 100; LCP 2,3 s.
+
+#### Apontamentos
+**REV-041 — LOW — Ainda há erros de português no texto visível, fora da lista do roadmap** (objetivos, aplicáveis sem decisão de negócio):
+- "Meu primeiro contato com o Desenvolvimento Web**,** foi através…": vírgula indevida entre sujeito e verbo.
+- "Portfolio" (menu, título da seção) → "Portfólio"; "Grau: Junior" → "Júnior"; "Email:" → "E-mail" (a grafia usada nos documentos do projeto); "PYTHON" e "Laravel Framework" ok.
+- Sumário: "…uma rede social para acessar o projeto acesse meu repositório" falta pontuação (por exemplo, ponto e vírgula/ponto antes de "para acessar").
+- "E-commerce" aparece com grafias diferentes ("E-commerce"/"e-commerce"); padronizar.
+- **Recomendação:** aplicar como grupo A2 (sem alterar sentido). Um revisor ortográfico (aspell pt_BR) não está instalado, então esta lista vem de leitura do texto renderizado, não de ferramenta; **TEST-015 não foi executado com dicionário**.
+
+**REV-042 — INFO — Dependência do ano fixo:** o HTML guarda "2026"; o ano só é recalculado com JS. Sem JS o valor envelhece. Aceitável pelo ADR-007 (fallback), mas lembrar de atualizar o HTML em cada virada de ano ou aceitar a imprecisão sem JS.
+
+#### Critérios de aceitação
+| Critério | Resultado |
+|---|---|
+| Correções do roadmap (Presitente, Infomática, Areas, Prudent, "Professional Experience") | **PASS** |
+| Ano do copyright atualizado e dinâmico | **PASS** (verificado com relógio simulado) |
+| Revisão ortográfica sem erros | **PARCIAL** (REV-041; TEST-015 sem dicionário) |
+| Nenhum dado temporal fixo desatualizado | **FAIL/pendente** ("1 ano"; grupo B) |
+| Conteúdo aprovado pelo autor | **Parcial** (só grupo A) |
+
+#### Riscos residuais
+Grupo B pendente (RISK-003); ortografia restante (REV-041); fallback do ano sem JS (REV-042).
+
+#### Próxima ação
+Liberar o grupo A para commit, se o autor quiser (sem fechar o STEP-009). Opcional: aplicar REV-041 (grupo A2) antes. O grupo B depende das respostas do autor.

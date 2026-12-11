@@ -182,6 +182,12 @@
   }
 
   /**
+   * Ano do copyright (o HTML traz um ano fixo como alternativa sem JavaScript)
+   */
+  const year = select('#year')
+  if (year) year.textContent = new Date().getFullYear()
+
+  /**
    * Animation on scroll
    */
   window.addEventListener('load', () => {
