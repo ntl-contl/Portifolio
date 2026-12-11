@@ -2,7 +2,7 @@
 
 **Planejamento:** `APPROVED` (aprovado pelo autor em 2026-12-11)
 **Última atualização:** 2026-12-11
-**Etapa atual:** STEP-011 — `APPROVED` (APPROVED_WITH_RECOMMENDATIONS, REV-STEP-011-02); não commitada; validação no GitHub pendente. STEP-010 `APPROVED` e publicada.
+**Etapa atual:** STEP-012 — `APPROVED` (REV-STEP-012-01; README não commitado). STEP-011: CI publicado; falta o job `lighthouse` ficar verde na `main`.
 
 ## Etapas
 
@@ -19,7 +19,7 @@
 | STEP-009 | Atualizar conteúdo profissional | 4 — Conteúdo | PENDING | PEND-04 |
 | STEP-010 | Performance | 3 — Qualidade técnica | **APPROVED** | REV-STEP-010-01 |
 | STEP-011 | CI de qualidade (GitHub Actions) | 5 — Automação | **APPROVED** (com recomendações) | REV-STEP-011-02 (TEST-005/TEST-016 dependem da 1ª execução no GitHub) |
-| STEP-012 | README e documentação | 5 — Automação | PENDING | — |
+| STEP-012 | README e documentação | 5 — Automação | **APPROVED** | REV-STEP-012-01 |
 
 ## STEP-003 — Registro de execução
 
@@ -125,6 +125,23 @@
 ### Achado importante (links quebrados no conteúdo)
 
 Verificação dos links externos de `index.html`: `https://github.com/natanael986` (perfil) e dois repositórios dele (`ELETIVA_LINGUAGEM_PROGRAMACAO_IV`, `LABORATORIO-DE-ENGENHARIA`) retornam **404**. Os demais (BootstrapMade, `Projec_E-commerce`, `ProjetoTCC`, YouTube) retornam 200. O remoto do projeto é `ntl-contl`, então o usuário do GitHub pode ter mudado. O job `links` **falharia na 1ª execução**; o critério "passa no estado final" depende de o autor corrigir esses links (conteúdo, STEP-001/PEND-04) ou decidir ignorá-los no `.lycheeignore`.
+
+## STEP-012 — Registro de execução
+
+- **Requisito:** REQ-012. **Teste:** TEST-017. **Arquivo:** `README.md` (substitui o texto "asj"). Não commitado.
+- **Conteúdo:** descrição, link do site publicado, tecnologias, estrutura de pastas, como rodar (`python3 -m http.server`), como validar (html-validate, vnu, Lighthouse CI, lychee), como publicar (GitHub Pages), imagens, créditos e licença (MIT do repositório + template da BootstrapMade como termos independentes).
+- **TEST-017** (seguindo o README numa cópia limpa dos arquivos versionados, fora do repositório):
+
+| Passo do README | Resultado |
+|---|---|
+| `python3 -m http.server` e abrir a página | 200, título "Portfolio" → PASS |
+| `npx html-validate@9.7.2 index.html` | 0 erros → PASS |
+| `npx @lhci/cli@0.15.1 autorun` | todas as asserções passaram → PASS |
+| vnu (`npm install ... vnu-jar` + `java -jar`) | `vnu.jar` existe no caminho indicado; **Java ausente aqui, não executado** (já passou no CI) → BLOCKED local |
+| `lychee index.html` | lychee não instalado aqui; já roda no CI → BLOCKED local |
+| URL do site (`https://ntl-contl.github.io/Portifolio/`) | responde 200 e título "Portfolio" → PASS |
+
+- **Observação:** o texto sobre crédito/licença do template é neutro de propósito; a decisão da PEND-03 (manter o crédito no rodapé ou comprar a licença) continua do autor (STEP-002).
 
 ## Bloqueios conhecidos
 

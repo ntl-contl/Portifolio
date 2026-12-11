@@ -736,3 +736,62 @@ Corrigir o REV-015 e decidir o REV-016 com o autor; depois nova revisão. A vali
 - **`main` (`58511e0`, execução 48839324004):** job `html` **passou**, incluindo o W3C Nu Validator → **TEST-005 PASS** (adiado do STEP-003); job `links` **passou**; job `lighthouse` **falhou** no passo "Lighthouse CI" (log inacessível sem login; causa provável: limites muito justos para o runner. **Pendente: ajustar após ler o log**).
 - **PR #1 (branch `test/tc016-erro-proposital`, `73728a7`, execução 48840851149):** job `html` **falhou** no passo `html-validate` (id duplicado + `img` sem `alt`) → **TEST-016 PASS** (o CI barra erro introduzido de propósito). `links` passou; `lighthouse` falhou pelo mesmo motivo da `main`.
 - **Pendência do STEP-011:** o critério "passa no estado final" só fecha quando o job `lighthouse` ficar verde na `main`.
+
+---
+
+## STEP-012 — README e documentação de manutenção
+
+> Preparado pelo `/dev-code`. O parecer fica a cargo do `/dev-review`.
+
+- **Status da etapa:** IMPLEMENTED · **Revisão:** NOT_STARTED · **Requisito:** REQ-012 · **Teste:** TEST-017
+- **Base:** `acb7e07`; `README.md` modificado e não commitado.
+- **Pontos que exigem atenção:**
+  - Os comandos de validação do README são os mesmos do workflow (versões fixadas). Se o workflow mudar, o README precisa acompanhar.
+  - O URL do site (`ntl-contl.github.io/Portifolio`) foi confirmado com resposta 200; é o Pages do repositório, não necessariamente o domínio final (PEND-05).
+  - O README não inclui e-mail nem telefone (ADR-005).
+  - vnu e lychee não puderam ser executados no ambiente local; os comandos equivalentes rodam no CI.
+  - A seção de créditos não decide a PEND-03 (STEP-002).
+
+### Revisão REV-STEP-012-01
+
+- **Data:** 2026-12-11
+- **Revisor:** `/dev-review` (revisão independente)
+- **Escopo:** `README.md` (REQ-012; TEST-017); diff de 80 linhas, apenas documentação.
+- **Parecer:** **APPROVED** (com 2 recomendações LOW)
+
+#### Verificação
+- **Estrutura de pastas:** todos os 15 caminhos citados existem (conferidos um a um).
+- **Comandos de validação** idênticos aos do workflow (html-validate 9.7.2, vnu-jar 26.12.9 e caminho `build/dist/vnu.jar`, `@lhci/cli` 0.15.1); o caminho do jar foi confirmado antes na revisão do STEP-011 (conteúdo do pacote publicado).
+- **TEST-017:** o servidor local, o `html-validate` e o Lighthouse CI foram executados numa cópia limpa e passaram (registro do implementador); vnu e lychee não executáveis no ambiente local, mas já rodam no CI.
+- **URL do site:** `https://ntl-contl.github.io/Portifolio/` responde 200 com o título do portfólio. A API do Pages exige autenticação, então a origem (branch `main`, raiz) não pôde ser lida; é coerente com o fato de o `index.html` ser servido na raiz e de o workflow "pages build and deployment" rodar a cada push na `main`.
+- **Privacidade (ADR-005):** nenhum e-mail ou telefone no README.
+- **Links externos do README:** Bootstrap, Bootstrap Icons, AOS, Typed.js e BootstrapMade respondem 200.
+
+#### Apontamentos
+
+**REV-021 — LOW — Link quebrado no README**
+- `https://lychee.cli.rs/installation/` retorna **404**. Recomendação: apontar para `https://github.com/lycheeverse/lychee#installation` ou `https://lychee.cli.rs/`.
+
+**REV-022 — LOW — Redação sobre a licença MIT**
+- O README diz que "o conteúdo e o código próprios" estão sob MIT, mas `style.css` e `main.js` derivam do template da BootstrapMade. A frase é útil, mas pode induzir a ler o CSS/JS do template como próprio. Recomendação: "as alterações e o conteúdo do autor". Não decide a PEND-03 (STEP-002).
+
+**REV-023 — INFO — Portabilidade dos comandos**
+- `--prefix /tmp/vnu` assume Linux/macOS; no Windows, usar outro diretório. O README pede Node 20+, o CI usa 22; ambos funcionam com as ferramentas fixadas.
+
+#### Critérios de aceitação
+
+| Critério | Resultado |
+|---|---|
+| Desenvolvedor novo roda o site seguindo só o README | **PASS** |
+| Valida o HTML e o Lighthouse seguindo só o README | **PASS** (vnu/lychee: dependem de Java e lychee instalados, o que o README informa) |
+| Conteúdo exigido pelo roadmap (descrição, link, tecnologias, rodar, validar, publicar, créditos, estrutura) | **PASS** |
+
+#### Riscos residuais
+- Os comandos do README precisam acompanhar o workflow se ele mudar.
+- A seção de créditos continua neutra até a decisão da PEND-03.
+
+### Correções da REV-STEP-012-01 (aplicadas pelo `/dev-code`)
+
+- **REV-021:** link do lychee trocado para `https://github.com/lycheeverse/lychee#installation` (responde 200).
+- **REV-022:** a frase passou a "As alterações e o conteúdo do autor neste repositório estão sob a licença MIT". REV-023 (INFO) mantido.
+- Sem nova revisão formal (mudanças só de texto).
