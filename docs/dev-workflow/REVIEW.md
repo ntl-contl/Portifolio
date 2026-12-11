@@ -623,3 +623,110 @@ A correção foi pedida pelo autor junto com o push e verificada pelo `/dev-code
   - axe: 0 violações; `html-validate`: 0 erros.
   - Lighthouse mobile (mediana de 3): Performance 96, LCP 2,26 s, CLS 0,013, 354 KB. Os critérios se mantêm.
 - `profile-img.jpg` continua no repositório como imagem-fonte, de propósito (veja as notas do `/dev-code`).
+
+---
+
+## STEP-011 — CI de qualidade
+
+> Preparado pelo `/dev-code`. O parecer fica a cargo do `/dev-review`.
+
+- **Status da etapa:** IMPLEMENTED (com ressalvas)
+- **Status da revisão:** NOT_STARTED
+- **Requisito:** REQ-017 · **Teste:** TEST-016 · **Base:** `3c5edc1` · **Não commitado.**
+
+### Alterações
+- `.github/workflows/quality.yml`: 3 jobs (`html`, `links`, `lighthouse`); versões fixadas (html-validate 9.7.2, vnu-jar 26.12.9, @lhci/cli 0.15.1; actions por tag major); `permissions: contents: read`; `concurrency` cancela execuções antigas da mesma ref.
+- `.htmlvalidate.json`: `html-validate:recommended`, equivalente à configuração padrão usada nas validações anteriores.
+- `lighthouserc.json`: `staticDistDir`, 3 execuções, asserções de REQ-013/014 (Performance, Acessibilidade, LCP, CLS, peso). **Sem upload.**
+- `.lycheeignore`: LinkedIn, Instagram e Facebook (bloqueiam bots; RISK-007).
+- `.gitignore`: `.lighthouseci/` e `.lycheecache`.
+
+### Pontos que exigem atenção
+- **O workflow nunca rodou no GitHub.** Os trechos do `vnu` (caminho do jar via `require('vnu-jar')`, Java do runner) e do `lychee` não puderam ser testados localmente. É esperado ajustar na 1ª execução.
+- **O job `links` falhará hoje** por 3 links 404 do GitHub (`natanael986`); é conteúdo, não defeito do CI (veja `STATUS.md`).
+- A **CI não verifica SEO** (STEP-005 pendente).
+- O Lighthouse local e o CI rodam em máquinas diferentes: o LCP local fica em ~2,26 s contra o limite de 2,5 s. Se o runner for mais lento, o job pode falhar por variância; as 3 execuções (mediana) mitigam, mas o limite pode precisar de folga.
+- Nenhuma dependência foi adicionada ao repositório (ADR-004).
+
+### Revisão REV-STEP-011-01
+
+- **Data:** 2026-12-11
+- **Revisor:** `/dev-review` (revisão independente)
+- **Escopo:** `.github/workflows/quality.yml`, `.htmlvalidate.json`, `lighthouserc.json`, `.lycheeignore`, `.gitignore`; REQ-017; TEST-016 e TEST-005 (via CI).
+- **Parecer:** **CHANGES_REQUESTED**
+
+#### Apontamentos
+
+**REV-015 — HIGH — O passo do W3C Nu Validator está quebrado como escrito**
+- **Arquivo:** `.github/workflows/quality.yml`, passo "W3C Nu Validator (vnu)".
+- **Evidência:** o passo faz `JAR="$(node -p "require('.../vnu-jar')")"` e `java -jar "$JAR"`. Li o código publicado de `vnu-jar@26.12.9` (`vnu-jar.js`): o módulo **exporta um objeto** (`{ check, ... }`), não o caminho do jar; o caminho é uma constante interna (`build/dist/vnu.jar`). Logo, `$JAR` receberia o texto de um objeto e o `java -jar` falharia com "Unable to access jarfile". Esta versão também traz um *downloader* de Java próprio, que o workflow não usa.
+- **Impacto:** o job `html` falharia sempre, mesmo com HTML válido, e o TEST-005, que o autor adiou para este passo, continuaria sem executar.
+- **Recomendação:** usar o caminho direto, `java -jar "$RUNNER_TEMP/vnu/node_modules/vnu-jar/build/dist/vnu.jar" --errors-only index.html` (o `ubuntu-latest` já traz Java), ou chamar a API/CLI do pacote. Confirmar o caminho com `ls` num passo de diagnóstico na primeira execução.
+
+**REV-016 — MEDIUM — O critério "passa no estado final" não é atendido: o job `links` falha hoje**
+- **Evidência:** verificação no revisor com `curl` (User-Agent de navegador): `https://github.com/natanael986` → 404; `.../ELETIVA_LINGUAGEM_PROGRAMACAO_IV` → 404; `.../LABORATORIO-DE-ENGENHARIA` → 404. O implementador já havia registrado isso corretamente.
+- **Impacto:** o `main` ficaria vermelho desde o primeiro push; um quality gate que nasce vermelho tende a ser ignorado.
+- **Recomendação:** decisão do autor, **sem** o CI esconder o problema por conta própria: (a) corrigir os links (escopo do STEP-001/PEND-04), ou (b) ignorá-los de forma explícita e temporária no `.lycheeignore`, com comentário e ligação ao STEP-001.
+
+**REV-017 — LOW — Verificação indireta do lychee**
+- `--accept 200..=299,429`, `--cache` e `--max-cache-age` existem na documentação do lychee (conferi o README oficial). `lychee-action@v2` usa lychee v0.24.2 por padrão. Porém o passo nunca rodou. Nenhuma correção pedida; confirmar na primeira execução.
+
+**REV-018 — INFO — Sem execução real nem teste negativo no GitHub**
+- A criação da PR com erro proposital (TEST-016) só é possível após o push; o revisor confirma que os negativos locais do `html-validate` e do Lighthouse CI são válidos (reproduzi o negativo do `html-validate` e o diff de configuração), mas isso não substitui a execução no GitHub.
+
+**REV-019 — INFO — Lighthouse CI com agregação "optimistic"**
+- O padrão do `lhci assert` com várias execuções aprova se **a melhor** execução passar. Reduz falsos positivos por variância do runner (com o LCP em 2,26 s contra o limite de 2,5 s, isso é útil), mas uma regressão leve pode passar despercebida. Se desejar mais rigor, defina `aggregationMethod: "median"`.
+
+**REV-020 — INFO — Actions por tag**
+- `actions/*` e `lycheeverse/lychee-action` estão fixadas por tag major (`@v4`, `@v2`), não por SHA. É aceitável aqui (permissões `contents: read`, sem segredos), mas fixar por SHA é a opção mais segura para a ação de terceiros.
+
+#### Pontos verificados sem problema
+- Gatilhos `push`/`pull_request` na `main`, `permissions: contents: read`, `concurrency` correta; sem segredos.
+- `lighthouserc.json` sem `upload`: a página não é enviada a serviço externo (importante pelo ADR-005/privacidade).
+- `.htmlvalidate.json` equivale à configuração padrão usada nas validações anteriores (0 erros).
+- `.lycheeignore` cobre apenas as redes que bloqueiam robôs; `.gitignore` só ignora artefatos gerados.
+- Nenhuma dependência nova no repositório (ADR-004).
+
+#### Critérios de aceitação
+
+| Critério | Resultado |
+|---|---|
+| Workflow executa em PR | **NÃO VERIFICADO** (nunca rodou) |
+| Falha quando um erro é introduzido de propósito | **PASS** localmente (html-validate, Lighthouse CI); vnu e links sem verificação |
+| Passa no estado final | **FAIL** (REV-015 e REV-016) |
+| TEST-005 (vnu) executando no CI | **FAIL** como escrito (REV-015) |
+
+#### Próxima ação
+Corrigir o REV-015 e decidir o REV-016 com o autor; depois nova revisão. A validação final do TEST-016 depende da primeira execução no GitHub.
+
+### Correções da REV-STEP-011-01 (aplicadas pelo `/dev-code`)
+
+- **REV-015 (HIGH):** o passo do vnu agora usa o caminho direto `$RUNNER_TEMP/vnu/node_modules/vnu-jar/build/dist/vnu.jar` (a constante `vnuJar` do módulo publicado). Acrescentei um diagnóstico: se o arquivo não existir, o passo lista os `.jar` do pacote e falha com mensagem clara; também imprime `java -version`. Verificação local: YAML válido; o pacote publicado tem 32,5 MB em 6 arquivos, compatível com o jar embutido. **Não foi possível executar o vnu aqui (sem Java): a confirmação é a primeira execução do CI.**
+- **REV-016 (MEDIUM):** por decisão do autor, os 3 links 404 (`github.com/natanael986` e seus repositórios) foram **ignorados temporariamente** no `.lycheeignore`, com comentário apontando para o STEP-001. A regex foi testada: casa com o perfil e os 2 repositórios e não casa com `ProjetoTcc1/ProjetoTCC` nem com outros usuários. **Pendência: remover a exceção quando o STEP-001 corrigir os links.**
+- Sem nova revisão formal.
+
+### Revisão REV-STEP-011-02 (nova revisão após as correções)
+
+- **Data:** 2026-12-11
+- **Parecer:** **APPROVED_WITH_RECOMMENDATIONS** (a validação em execução real no GitHub continua pendente)
+
+#### Verificação das correções
+- **REV-015 (HIGH): resolvido.** Baixei o tarball publicado de `vnu-jar@26.12.9` e listei o conteúdo (sem executar): contém `package/build/dist/vnu.jar`, exatamente o caminho usado no workflow. O passo ainda valida a existência do arquivo e imprime `java -version`, o que dá diagnóstico claro se algo mudar. O `ubuntu-latest` traz Java, necessário para o `java -jar`.
+- **REV-016 (MEDIUM): resolvido por decisão do autor.** Os 3 links 404 foram excluídos de forma explícita, com comentário `TEMPORÁRIO (STEP-001)`; o lychee lê o `.lycheeignore` automaticamente. A regex foi testada e não captura links válidos (`ProjetoTcc1/ProjetoTCC`). A exceção é uma dívida registrada, não um defeito.
+- O restante do workflow não mudou desde a REV-STEP-011-01 (sem outros problemas).
+
+#### Itens que continuam em aberto (não impedem a aprovação)
+- **REV-017 (LOW)** e **REV-018 (INFO):** vnu e lychee ainda não rodaram, e o teste negativo em PR (TEST-016) exige o workflow no GitHub. Sugestão: publicar, observar a primeira execução e ajustar.
+- **REV-019 (INFO):** agregação "optimistic" do Lighthouse CI. **REV-020 (INFO):** actions por tag.
+- **Novo, INFO:** enquanto a exceção do `.lycheeignore` existir, o gate não detecta erros nesses 3 links; deve ser removida no STEP-001.
+
+#### Critérios de aceitação
+
+| Critério | Resultado |
+|---|---|
+| Passos corretos e coerentes com ADR-004 e o roadmap | **PASS** |
+| Falha com erro proposital | **PASS** local (html-validate, Lighthouse CI); vnu e links por inspeção |
+| Executa em PR / passa no estado final | **PENDENTE**: precisa da 1ª execução no GitHub |
+| TEST-005 (vnu) | **PENDENTE** pelo mesmo motivo; o comando é viável |
+
+**Condição para o status final `DONE`:** primeira execução verde no GitHub e um PR com erro proposital falhando (TEST-016).

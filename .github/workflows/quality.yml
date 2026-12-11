@@ -1,0 +1,62 @@
+name: Qualidade
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  html:
+    name: HTML (html-validate e W3C Nu Validator)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: html-validate
+        run: npx --yes html-validate@9.7.2 index.html
+      - name: W3C Nu Validator (vnu)
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/vnu" vnu-jar@26.12.9
+          JAR="$RUNNER_TEMP/vnu/node_modules/vnu-jar/build/dist/vnu.jar"
+          test -f "$JAR" || { echo "vnu.jar não encontrado em $JAR"; find "$RUNNER_TEMP/vnu/node_modules/vnu-jar" -name '*.jar'; exit 1; }
+          java -version
+          java -jar "$JAR" --errors-only index.html
+
+  links:
+    name: Links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .lycheecache
+          key: lychee-${{ github.sha }}
+          restore-keys: lychee-
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress --cache --max-cache-age 1d
+            --max-retries 2 --accept 200..=299,429
+            index.html
+          fail: true
+
+  lighthouse:
+    name: Lighthouse (desempenho e acessibilidade)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Lighthouse CI
+        run: npx --yes @lhci/cli@0.15.1 autorun

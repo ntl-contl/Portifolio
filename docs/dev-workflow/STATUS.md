@@ -2,7 +2,7 @@
 
 **Planejamento:** `APPROVED` (aprovado pelo autor em 2026-12-11)
 **Última atualização:** 2026-12-11
-**Etapa atual:** STEP-010 — `APPROVED` (REV-STEP-010-01; REV-012 corrigido; commitado e publicado na `main`)
+**Etapa atual:** STEP-011 — `APPROVED` (APPROVED_WITH_RECOMMENDATIONS, REV-STEP-011-02); não commitada; validação no GitHub pendente. STEP-010 `APPROVED` e publicada.
 
 ## Etapas
 
@@ -18,7 +18,7 @@
 | STEP-008 | Seção Portfólio em cards | 4 — Conteúdo | PENDING | PEND-04 |
 | STEP-009 | Atualizar conteúdo profissional | 4 — Conteúdo | PENDING | PEND-04 |
 | STEP-010 | Performance | 3 — Qualidade técnica | **APPROVED** | REV-STEP-010-01 |
-| STEP-011 | CI de qualidade (GitHub Actions) | 5 — Automação | PENDING | — (deve incluir TEST-005 / W3C) |
+| STEP-011 | CI de qualidade (GitHub Actions) | 5 — Automação | **APPROVED** (com recomendações) | REV-STEP-011-02 (TEST-005/TEST-016 dependem da 1ª execução no GitHub) |
 | STEP-012 | README e documentação | 5 — Automação | PENDING | — |
 
 ## STEP-003 — Registro de execução
@@ -101,6 +101,31 @@
 | Best Practices | — | 96: único item é o `favicon.ico` 404, que já existia antes (STEP-005) | — | registrado |
 | TEST-004 `html-validate` | — | 0 erros | — | **PASS** |
 
+## STEP-011 — Registro de execução
+
+- **Requisito:** REQ-017. **Testes:** TEST-016 (e TEST-005, que passa a rodar no CI).
+- **Arquivos novos (não commitados):** `.github/workflows/quality.yml`, `.htmlvalidate.json`, `lighthouserc.json`, `.lycheeignore`, `.gitignore`.
+- **Jobs:** `html` (html-validate 9.7.2 + W3C Nu Validator via `vnu-jar` 26.12.9 e o Java do runner), `links` (lychee-action v2, com cache), `lighthouse` (`@lhci/cli` 0.15.1, 3 execuções). Permissão mínima `contents: read`; dispara em `push` e `pull_request` para `main`.
+- **Limites do Lighthouse:** Performance ≥ 0,90, Acessibilidade ≥ 0,95, LCP ≤ 2,5 s, CLS ≤ 0,1, peso ≤ 500 KB. **SEO ainda não é verificado:** os limites de SEO (REQ-015) entram depois do STEP-005, como o roadmap prevê.
+- **Privacidade:** sem `upload` do Lighthouse CI (o alvo `temporary-public-storage` publicaria o relatório da página num serviço externo).
+
+### Testes executados localmente
+
+| Teste | Resultado |
+|---|---|
+| `html-validate` com `.htmlvalidate.json` em `index.html` | 0 erros → **PASS** |
+| `html-validate` num HTML ruim de propósito (id duplicado, `img` sem `alt`) | 2 erros, saída 1 → **PASS** (teste negativo) |
+| `lhci autorun` com os limites reais (3 execuções, numa cópia do projeto) | todas as asserções passaram, saída 0 → **PASS** |
+| `lhci autorun` com LCP ≤ 1000 ms de propósito | falhou ("found 1666"), saída 1 → **PASS** (teste negativo) |
+| Sintaxe YAML do workflow | válida (jobs `html`, `links`, `lighthouse`) |
+| W3C Nu Validator (vnu) | **BLOCKED** localmente: sem Java; só roda na 1ª execução do CI |
+| lychee | **BLOCKED** localmente: não instalado; só roda no CI |
+| Execução do workflow no GitHub Actions e teste negativo em PR | **PENDENTE**: exige push/PR |
+
+### Achado importante (links quebrados no conteúdo)
+
+Verificação dos links externos de `index.html`: `https://github.com/natanael986` (perfil) e dois repositórios dele (`ELETIVA_LINGUAGEM_PROGRAMACAO_IV`, `LABORATORIO-DE-ENGENHARIA`) retornam **404**. Os demais (BootstrapMade, `Projec_E-commerce`, `ProjetoTCC`, YouTube) retornam 200. O remoto do projeto é `ntl-contl`, então o usuário do GitHub pode ter mudado. O job `links` **falharia na 1ª execução**; o critério "passa no estado final" depende de o autor corrigir esses links (conteúdo, STEP-001/PEND-04) ou decidir ignorá-los no `.lycheeignore`.
+
 ## Bloqueios conhecidos
 
 | ID | Descrição | Afeta |
@@ -132,4 +157,4 @@
 ## Próxima ação recomendada
 
 1. STEP-010 aprovado (REV-STEP-010-01); REV-012 corrigido e verificado; commitado e publicado na `main`. REV-013 e REV-014 são INFO.
-3. Próxima etapa sem pendências: STEP-011 (CI). STEP-001, STEP-002 e STEP-005 aguardam PEND-01, PEND-03 e PEND-05.
+3. STEP-011 aprovado. Commit e push para a 1ª execução do CI (sem coautoria); depois PR com erro proposital (TEST-016). Remover a exceção do `.lycheeignore` no STEP-001. STEP-001, STEP-002 e STEP-005 aguardam PEND-01, PEND-03 e PEND-05.
