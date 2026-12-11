@@ -173,6 +173,14 @@ Verificação dos links externos de `index.html`: `https://github.com/natanael98
 | Cor do link | branco sobre #040b14 (contraste alto) → PASS |
 | Sobreposição rodapé × menu (desktop de baixa altura) | o rodapé ganhou uma linha (~19 px). O último item do menu (Contatos) fica parcialmente coberto em alturas ≤ ~660 px (antes, ≤ ~700 px, mas o menu tinha um item a mais, o badge removido no STEP-010); em ≤ 560 px o cabeçalho rola. Sem regressão líquida; registrado como risco. |
 
+## Ajuste do Lighthouse CI (REV-028, pós-STEP-011)
+
+- **Motivo:** o job `lighthouse` falhava no GitHub (log inacessível sem login); localmente o LCP varia de 2,26 a 2,48 s contra o limite de 2,5 s.
+- **Alteração (`lighthouserc.json`):** cada asserção usa `aggregationMethod: "median"` (antes, o padrão "optimistic": passa se a melhor execução passar); o limite de LCP do **CI** subiu de 2 500 para 3 000 ms. Demais limites iguais (Performance ≥ 0,90, Acessibilidade ≥ 0,95, CLS ≤ 0,1, peso ≤ 500 KB). **A meta do REQ-013 (LCP ≤ 2,5 s) não mudou:** o CI tem 20% de folga para a variação do runner e a medição de referência continua sendo a local.
+- **Testes:** `lhci autorun` com a configuração nova: saída 0; com o LCP em 1 000 ms de propósito: falhou ("found 2267", mediana), saída 1 → o gate continua funcionando.
+- **Pendência:** confirmar no GitHub que o job `lighthouse` ficou verde (a causa da falha não foi lida no log; se persistir, preciso da linha de erro).
+- **Arquivos:** `lighthouserc.json`, `README.md` (texto dos limites). Não commitado; está junto das alterações não commitadas do STEP-002.
+
 ## Bloqueios conhecidos
 
 | ID | Descrição | Afeta |

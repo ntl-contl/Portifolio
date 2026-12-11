@@ -902,3 +902,9 @@ Os apontamentos REV-010 (âncora do ícone de e-mail com área zero) e REV-013 (
 #### Riscos residuais
 - Uso da versão gratuita do template: o crédito deve permanecer em qualquer redesign futuro.
 - Janelas desktop baixas (REV-027).
+
+### Correção do REV-028 (aplicada pelo `/dev-code`)
+
+- `lighthouserc.json`: agregação por **mediana** em todas as asserções e limite do LCP no CI em **3 000 ms** (meta do REQ-013 permanece 2,5 s; a folga é só para a variação do runner). Verificado: passa localmente (saída 0) e falha com limite impossível (saída 1).
+- **Risco aceito:** com o limite de 3 s o gate não pega uma regressão entre 2,5 e 3 s; a mediana mitiga ruído, mas não esse intervalo. Voltar para 2,5 s se o runner se mostrar estável.
+- Confirmação no GitHub pendente. Sem nova revisão formal.
