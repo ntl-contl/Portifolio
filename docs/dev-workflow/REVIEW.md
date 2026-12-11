@@ -501,3 +501,125 @@ Todos os critérios de aceitação do STEP-006 foram validados, incluindo os est
 
 - **Situação do REV-009:** **resolvido**. REV-010 e REV-011 (INFO) continuam abertos e são opcionais.
 - **Nota de processo:** a verificação da correção foi feita na mesma sessão, sem uma nova chamada formal do `/dev-review`, porque o autor pediu commit e push logo depois da correção. O escopo é de 11 linhas num único arquivo, coberto pelos cenários acima.
+
+---
+
+## STEP-010 — Performance
+
+> Preparado pelo `/dev-code`. O parecer fica a cargo do `/dev-review`.
+
+- **Status da etapa:** IMPLEMENTED
+- **Status da revisão:** NOT_STARTED
+- **Requisitos:** REQ-013, REQ-018
+- **Base:** `6ee5f1a` (`main`); alterações ainda não commitadas.
+
+### Diagnóstico (linha de base com gzip)
+
+O LCP era o texto do hero ("Eu sou Desenvolvedor Web"), com **92% do tempo em "Render Delay"**. Duas causas: (1) CSS que bloqueia a renderização, incluindo Google Fonts com 18 variações; (2) `data-aos="fade-in"` no `.hero-container`, que deixava o conteúdo acima da dobra com `opacity: 0` até o `load` e ainda aplicava um fade de 1 s.
+
+### Alterações
+
+**`index.html`**
+- **Google Fonts:** API `css2` só com as 8 variações renderizadas (levantadas no navegador: Open Sans 400/400i/600/700, Poppins 400/600, Raleway 600/700), `display=swap` e `preconnect` para `fonts.googleapis.com` e `fonts.gstatic.com`. Antes: 18 variações, sem `display=swap`.
+- **Hero sem `data-aos`:** o conteúdo acima da dobra aparece no primeiro paint. Os outros 7 elementos continuam com AOS.
+- **Fotos com `<picture>`:** WebP em `srcset` (240/480/720 w) com `sizes` adequados (barra lateral 120 px; Sobre `(min-width: 992px) 300px, calc(100vw - 24px)`), JPEG 720 w de fallback, `width`/`height` declarados (720×1109), e `loading="lazy"` + `decoding="async"` na foto do Sobre.
+- **`defer`** em `aos.js`, `typed.min.js` e `main.js` (a ordem de execução é preservada).
+- **Badge do LinkedIn removido** (item do menu e `platform.linkedin.com/badges/js/profile.js`): era o único script de terceiro, renderizava só um link de texto "Natanael Junior" e duplicava o nome do link do topo para leitores de tela. O perfil continua linkado no ícone do LinkedIn.
+
+**`assets/css/style.css`**
+- `height: auto` em `#header .profile img`, necessário por causa do atributo `height`.
+
+**`assets/img/`** (novos)
+- `profile-240.webp` (11,5 KB), `profile-480.webp` (32,7 KB), `profile-720.webp` (56,7 KB) e `profile-720.jpg` (104,2 KB, fallback). Gerados com Pillow 10.2 (WebP q78, JPEG q80 progressivo) a partir de `profile-img.jpg` (930×1432, 130 KB).
+
+### Decisões tomadas na etapa
+
+- **WebP sem AVIF:** o ambiente não tem encoder AVIF (Pillow sem AVIF, sem `avifenc`). O ganho adicional do AVIF seria pequeno diante do resultado obtido.
+- **Google Fonts continua remoto:** hospedar as fontes localmente exigiria baixar e versionar os arquivos; com `preconnect` e `display=swap`, as metas foram atingidas sem isso.
+- **Bootstrap CSS (195 KB, ~25 KB com gzip) e o CSS e a fonte completos do Bootstrap Icons foram mantidos:** reduzir esses arquivos exigiria PurgeCSS ou um subset de fonte, o que é uma etapa de build que conflita com a ADR-001. Fica como oportunidade futura, se for preciso mais folga.
+- **`profile-img.jpg` mantido no repositório,** sem referência no HTML, como imagem-fonte para gerar novos tamanhos e a `og:image` do STEP-005.
+
+### Testes e resultados
+
+Veja o detalhe em `STATUS.md`. Resumo: Performance 84 → **96**, LCP 4,22 s → **2,27 s**, CLS 0,013, peso 450 → **354 KB**; regressão funcional, visual e de acessibilidade PASS.
+
+### Pontos que exigem atenção
+
+- **A margem do LCP é pequena** (2,26–2,49 s nas 3 execuções). O resto do tempo vem do CSS que bloqueia a renderização (Bootstrap, Bootstrap Icons, Google Fonts).
+- **As medições são locais,** num servidor que imita o GitHub Pages; os números em produção podem variar (rede, CDN do Pages).
+- **Mudanças visuais e de comportamento:** o hero não tem mais o fade de entrada; o link de texto do badge do LinkedIn sumiu do menu.
+- **`favicon.ico` 404** (já existia antes) derruba o Best Practices para 96; será resolvido no STEP-005.
+
+### Revisão REV-STEP-010-01
+
+- **Data:** 2026-12-11
+- **Revisor:** `/dev-review` (revisão independente da implementação)
+- **Escopo:** diff de `index.html` e `assets/css/style.css` e os 4 arquivos novos em `assets/img/`, comparados com a base `6ee5f1a`; REQ-013 e REQ-018; critérios do STEP-010; TEST-012 e TEST-013.
+- **Parecer:** **APPROVED** (com 1 recomendação LOW, que não impede a aprovação)
+
+#### Verificação do diff
+
+- O escopo confere com a descrição técnica do STEP-010 no roadmap: fontes reduzidas com `display=swap` e `preconnect`; `<picture>` + `srcset` com `width`/`height`; `loading="lazy"` na foto do Sobre; `defer` nos scripts; remoção do badge, que o roadmap recomendava.
+- **Fora do escopo:** só a retirada do `data-aos` do hero. Está justificada pelo diagnóstico do LCP (92% de *render delay*) e documentada.
+- `preconnect` com `crossorigin` só no `fonts.gstatic.com`, o que está correto (fontes usam CORS; a CSS do googleapis não).
+- `defer` preserva a ordem `aos` → `typed` → `main.js`; o `main.js` não depende de `DOMContentLoaded` síncrono, e a regressão confirma isso.
+- **Segurança:** a mudança só remove um script de terceiro (`platform.linkedin.com`) e não acrescenta nenhum. A superfície de terceiros diminuiu.
+- ADR-001 (estático, sem build) respeitada: as imagens foram geradas uma vez e versionadas, sem pipeline nova.
+
+#### Testes executados pelo revisor
+
+| Teste | Resultado |
+|---|---|
+| Lighthouse mobile, 5 execuções (servidor com gzip) | Performance **97** em todas; LCP **2,26 s** em todas; CLS 0,012–0,017; peso 326–354 KB → **PASS** |
+| Lighthouse desktop | Performance 100; LCP 0,62 s; CLS 0,004 |
+| Escolha do `srcset` em 6 larguras × DPR 1/2/3 | Arquivo correto na maioria dos casos; ver REV-012 |
+| Sem JavaScript (360 px) | Hero visível (opacidade 1), as duas fotos carregam → **PASS** (antes, sem JS, o hero ficava preso em `opacity: 0` pelo AOS) |
+| `prefers-reduced-motion` | Hero visível, fotos carregam → **PASS** |
+| Fallback JPEG (com `<source>` removidos) | `profile-720.jpg` decodifica e mantém a proporção (120×176 e 336×518) → **PASS**. Limitação: não há como emular um navegador sem WebP; abortar a requisição do WebP não aciona o fallback, então o teste foi feito removendo os `<source>`. |
+| Auditorias Lighthouse restantes | `render-blocking` (CSS do Bootstrap, Icons e Fonts: limitação da ADR-001), `uses-long-cache-ttl` (cache de 10 min do GitHub Pages, fora do controle do projeto), `unused-css-rules` 38 KB: nenhuma é regressão. |
+
+A regressão funcional, visual e de acessibilidade do implementador (3 tamanhos, axe, `html-validate`) foi conferida nos artefatos de `STATUS.md` e não foi repetida. O diff não toca JS nem a estrutura das seções além do que foi descrito.
+
+#### Apontamentos
+
+**REV-012 — LOW — Imagens responsivas: `sizes` impreciso em telas largas e maior candidato abaixo da resolução original**
+- **Arquivo:** `index.html` (`<picture>` da seção Sobre).
+- **Evidência:** em 1440 px a foto ocupa 356 px e em 1920 px ocupa 416 px, mas `sizes` declara `300px` a partir de 992 px. Além disso, o maior candidato é 720 w. Com DPR 2: em 768 px a foto precisa de 1392 px e recebe 720; em 1920 px precisa de 832 e recebe 720. Antes recebia o original de 930 px.
+- **Impacto:** perda leve de nitidez em tablets e monitores de alta densidade. Não afeta métricas nem critérios.
+- **Recomendação (opcional):** ajustar `sizes` para a largura real da coluna `col-lg-4` (por exemplo, `(min-width: 1400px) 420px, (min-width: 992px) 300px, calc(100vw - 24px)`) e acrescentar um candidato `profile-930.webp` na resolução original.
+
+**REV-013 — INFO — Badge removido apontava para outro perfil do LinkedIn**
+- O badge usava `natanael-junior-rocha-de-souza`; o ícone usa `natanael-junior-8975651b2`. Remover o badge foi o recomendado, mas na prática o perfil do ícone ficou como o único link. A PEND-01 continua aberta: se o perfil oficial for o `rocha-de-souza`, o STEP-001 deve corrigir o link do ícone.
+
+**REV-014 — INFO — Medições locais**
+- Os números vêm de um servidor local que imita o GitHub Pages. O LCP foi estável no revisor (2,26 s em 5/5 execuções), mas a confirmação em produção depende da PEND-05 (URL pública).
+
+#### Critérios de aceitação
+
+| Critério | Evidência | Resultado |
+|---|---|---|
+| Lighthouse mobile Performance ≥ 90 | 97 (5/5) | **PASS** |
+| LCP ≤ 2,5 s | 2,26 s (5/5) | **PASS** |
+| CLS ≤ 0,1 | ≤ 0,017 | **PASS** |
+| Peso ≤ 500 KB na primeira visita | 326–354 KB | **PASS** |
+| TEST-013 (regressão visual) | lado a lado + pixels (implementador) | **PASS** |
+
+#### Riscos residuais
+
+- A folga do LCP depende do CSS que bloqueia a renderização (Bootstrap, Icons, Fonts). Reduzir isso exigiria build ou self-host (ADR-001).
+- Mudança visível: o hero perdeu o fade de entrada, e o link de texto do badge saiu do menu.
+- Não há medição em produção (PEND-05).
+
+### Correção do REV-012 (pós-revisão)
+
+A correção foi pedida pelo autor junto com o push e verificada pelo `/dev-code`. Não houve nova revisão formal; um `/code-review` automático do mesmo diff confirmou o apontamento e não encontrou outros problemas.
+
+- **`sizes` da foto do Sobre:** passou a usar as larguras medidas da coluna em cada faixa de largura: `(min-width: 1200px) 416px, (min-width: 992px) 296px, (min-width: 768px) 696px, (min-width: 576px) 516px, calc(100vw - 24px)`.
+- **Novo candidato `profile-930.webp`** (930 w, 84,5 KB) na resolução original. Assim, telas de alta densidade nunca recebem menos do que recebiam antes do STEP-010.
+- **Fallback da barra lateral:** o `<img>` agora usa `profile-240.jpg` (17 KB) em vez do JPEG de 720 px (107 KB). Isso resolve o *nit* do `/code-review` para navegadores sem WebP.
+- **Verificação:**
+  - Escolha do `srcset` em 7 larguras × DPR 1/2/3: **0 casos com resolução insuficiente** (antes eram 6 na foto do Sobre).
+  - Comportamentos iguais nos 3 tamanhos, sem erros de JS.
+  - axe: 0 violações; `html-validate`: 0 erros.
+  - Lighthouse mobile (mediana de 3): Performance 96, LCP 2,26 s, CLS 0,013, 354 KB. Os critérios se mantêm.
+- `profile-img.jpg` continua no repositório como imagem-fonte, de propósito (veja as notas do `/dev-code`).

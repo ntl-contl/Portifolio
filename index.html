@@ -9,9 +9,11 @@
   <meta content="" name="description">
   <meta content="" name="keywords">
 
-  <!-- Google Fonts -->
+  <!-- Google Fonts (só as variações usadas) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Raleway:300,300i,400,400i,500,500i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i"
+    href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Poppins:wght@400;600&family=Raleway:wght@600;700&display=swap"
     rel="stylesheet">
 
   <!-- Vendor CSS Files -->
@@ -36,7 +38,11 @@
     <div class="d-flex flex-column">
 
       <div class="profile">
-        <img src="assets/img/profile-img.jpg" alt="Foto de Natanael Junior">
+        <picture>
+          <source type="image/webp" srcset="assets/img/profile-240.webp 240w, assets/img/profile-480.webp 480w"
+            sizes="120px">
+          <img src="assets/img/profile-240.jpg" alt="Foto de Natanael Junior" width="240" height="370">
+        </picture>
         <p class="site-name text-light"><a href="index.html">Natanael Junior</a></p>
         <div class="social-links mt-3 text-center">
           <a href="https://www.facebook.com/natan.rocha.3517" class="facebook" aria-label="Facebook"><i class="bi bi-facebook" aria-hidden="true"></i></a>
@@ -54,9 +60,6 @@
           <li><a href="#portfolio" class="nav-link scrollto"><i class="bi bi-journal-richtext" aria-hidden="true"></i>
               <span>Portfolio</span></a></li>
           <li><a href="#contact" class="nav-link scrollto"><i class="bi bi-envelope" aria-hidden="true"></i> <span>Contatos</span></a></li>
-          <li><div class="badge-base LI-profile-badge" data-locale="pt_BR" data-size="medium" data-theme="dark" data-type="VERTICAL" data-vanity="natanael-junior-rocha-de-souza" data-version="v1">
-            <a class="badge-base__link LI-simple-link" href="https://br.linkedin.com/in/natanael-junior-rocha-de-souza?trk=profile-badge">Natanael Junior</a>
-            </div></li>
         </ul>
       </nav><!-- .nav-menu -->
     </div>
@@ -64,7 +67,7 @@
 
   <!-- ======= Hero Section ======= -->
   <section id="hero" class="d-flex flex-column justify-content-center align-items-center" aria-label="Apresentação">
-    <div class="hero-container" data-aos="fade-in">
+    <div class="hero-container">
       <h1>Natanael Junior</h1>
       <p><span class="typed" data-typed-items="Eu sou Desenvolvedor Web"></span></p>
     </div>
@@ -89,7 +92,13 @@
 
         <div class="row">
           <div class="col-lg-4" data-aos="fade-right">
-            <img src="assets/img/profile-img.jpg" class="img-fluid" alt="Natanael Junior sorrindo, ao ar livre">
+            <picture>
+              <source type="image/webp"
+                srcset="assets/img/profile-240.webp 240w, assets/img/profile-480.webp 480w, assets/img/profile-720.webp 720w, assets/img/profile-930.webp 930w"
+                sizes="(min-width: 1200px) 416px, (min-width: 992px) 296px, (min-width: 768px) 696px, (min-width: 576px) 516px, calc(100vw - 24px)">
+              <img src="assets/img/profile-720.jpg" class="img-fluid" alt="Natanael Junior sorrindo, ao ar livre"
+                width="720" height="1109" loading="lazy" decoding="async">
+            </picture>
           </div>
           <div class="col-lg-8 pt-4 pt-lg-0 content" data-aos="fade-left">
             <h3>Desenvolvedor Web</h3>
@@ -287,14 +296,12 @@
       class="bi bi-arrow-up-short" aria-hidden="true"></i></a>
 
   <!-- Vendor JS Files -->
-  <script src="assets/vendor/aos/aos.js"></script>
-  <script src="assets/vendor/typed.js/typed.min.js"></script>
+  <script src="assets/vendor/aos/aos.js" defer></script>
+  <script src="assets/vendor/typed.js/typed.min.js" defer></script>
 
   <!-- Template Main JS File -->
-  <script src="assets/js/main.js"></script>
+  <script src="assets/js/main.js" defer></script>
 
-   <!-- Script de selo do linkedin -->
-   <script src="https://platform.linkedin.com/badges/js/profile.js" async defer></script>
 
 </body>
 

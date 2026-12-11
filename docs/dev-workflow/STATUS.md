@@ -2,7 +2,7 @@
 
 **Planejamento:** `APPROVED` (aprovado pelo autor em 2026-12-11)
 **Última atualização:** 2026-12-11
-**Etapa atual:** STEP-006 — `APPROVED` (REV-STEP-006-01; REV-009 corrigido e verificado; commitado e publicado na `main`)
+**Etapa atual:** STEP-010 — `APPROVED` (REV-STEP-010-01; REV-012 corrigido; commitado e publicado na `main`)
 
 ## Etapas
 
@@ -17,7 +17,7 @@
 | STEP-007 | Privacidade dos dados pessoais | 3 — Qualidade técnica | PENDING | PEND-02 |
 | STEP-008 | Seção Portfólio em cards | 4 — Conteúdo | PENDING | PEND-04 |
 | STEP-009 | Atualizar conteúdo profissional | 4 — Conteúdo | PENDING | PEND-04 |
-| STEP-010 | Performance | 3 — Qualidade técnica | PENDING | — |
+| STEP-010 | Performance | 3 — Qualidade técnica | **APPROVED** | REV-STEP-010-01 |
 | STEP-011 | CI de qualidade (GitHub Actions) | 5 — Automação | PENDING | — (deve incluir TEST-005 / W3C) |
 | STEP-012 | README e documentação | 5 — Automação | PENDING | — |
 
@@ -79,6 +79,28 @@
 | TEST-004 | `npx html-validate@9 index.html` | Node v24.15.0 | **PASS**: 0 erros |
 | — | `node --check assets/js/main.js` | Node v24.15.0 | **PASS** |
 
+## STEP-010 — Registro de execução
+
+- **Requisitos:** REQ-013, REQ-018.
+- **Arquivos:** `index.html`, `assets/css/style.css` modificados; `assets/img/profile-240.webp`, `profile-480.webp`, `profile-720.webp` e `profile-720.jpg` adicionados. Ainda não commitado (base `6ee5f1a`).
+- **Ambiente de medição:** Lighthouse 12 (mobile, throttling simulado), Chromium 1255, servidor local que imita o GitHub Pages (`gzip` em texto + `Cache-Control: max-age=600`), 3 execuções, mediana. **Não é medição em produção** (PEND-05: URL pública não confirmada).
+
+### Testes executados
+
+| Teste | Linha de base `6ee5f1a` | Atual | Critério | Resultado |
+|---|---|---|---|---|
+| TEST-012: Performance (mediana de 3) | 84 (83–84) | **96** (94–97) | ≥ 90 | **PASS** |
+| LCP | 4,22 s | **2,27 s** (2,26–2,49) | ≤ 2,5 s | **PASS** (margem pequena: 1 das 3 execuções deu 2,49 s) |
+| CLS | 0,012 | 0,013 | ≤ 0,1 | **PASS** |
+| Peso total transferido | 450 KB | **354 KB** | ≤ 500 KB | **PASS** |
+| Fontes (fonts.gstatic.com) | 144 KB | 114 KB | — | — |
+| Sem gzip (servidor simples, referência) | 71 / LCP 5,80 s / 751 KB | — | — | só para registro |
+| TEST-007 / regressão funcional (3 tamanhos) | — | Typed, menu, rolagem, item ativo, voltar ao topo e AOS ao rolar iguais; 0 erros JS | — | **PASS** |
+| TEST-013: pixels | — | Layout idêntico; diferenças só na foto (reamostrada/WebP), no badge removido e ±1 px de altura em 3 seções a 768 px (fontes da API `css2`) | — | **PASS** (inspeção visual lado a lado) |
+| Acessibilidade | 100 | axe 0 violações; Lighthouse 100 | — | **PASS** |
+| Best Practices | — | 96: único item é o `favicon.ico` 404, que já existia antes (STEP-005) | — | registrado |
+| TEST-004 `html-validate` | — | 0 erros | — | **PASS** |
+
 ## Bloqueios conhecidos
 
 | ID | Descrição | Afeta |
@@ -109,5 +131,5 @@
 
 ## Próxima ação recomendada
 
-1. Próximas etapas sem pendências: STEP-010 (performance) e STEP-011 (CI).
-2. STEP-001 e STEP-002 aguardam PEND-01 (e-mail/LinkedIn corretos) e PEND-03 (crédito do template).
+1. STEP-010 aprovado (REV-STEP-010-01); REV-012 corrigido e verificado; commitado e publicado na `main`. REV-013 e REV-014 são INFO.
+3. Próxima etapa sem pendências: STEP-011 (CI). STEP-001, STEP-002 e STEP-005 aguardam PEND-01, PEND-03 e PEND-05.
