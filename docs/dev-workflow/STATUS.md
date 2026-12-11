@@ -2,7 +2,7 @@
 
 **Planejamento:** `APPROVED` (aprovado pelo autor em 2026-12-11)
 **Última atualização:** 2026-12-11
-**Etapa atual:** STEP-002 — `APPROVED` (REV-STEP-002-01; não commitada). STEP-001 `APPROVED` e publicada.
+**Etapa atual:** STEP-005 — `APPROVED` (APPROVED_WITH_RECOMMENDATIONS, REV-STEP-005-01; não commitada; validações externas pendentes após o push). STEP-002 e o ajuste do Lighthouse CI publicados.
 
 ## Etapas
 
@@ -12,7 +12,7 @@
 | STEP-002 | Conformidade de licença do template | 1 — Correções críticas | **APPROVED** | REV-STEP-002-01 |
 | STEP-003 | HTML válido e consistente | 1 — Correções críticas | **APPROVED** (DONE_WITH_EXCEPTIONS: TEST-005 → STEP-011) | — |
 | STEP-004 | Remover resíduos do template e dependências | 2 — Limpeza | **APPROVED** | — |
-| STEP-005 | SEO e metadados | 3 — Qualidade técnica | PENDING | PEND-05 (parcial) |
+| STEP-005 | SEO e metadados | 3 — Qualidade técnica | **APPROVED** (com recomendações) | REV-STEP-005-01; PEND-05 (parcial) |
 | STEP-006 | Acessibilidade | 3 — Qualidade técnica | **APPROVED** | — |
 | STEP-007 | Privacidade dos dados pessoais | 3 — Qualidade técnica | PENDING | PEND-02 |
 | STEP-008 | Seção Portfólio em cards | 4 — Conteúdo | PENDING | PEND-04 |
@@ -180,6 +180,28 @@ Verificação dos links externos de `index.html`: `https://github.com/natanael98
 - **Testes:** `lhci autorun` com a configuração nova: saída 0; com o LCP em 1 000 ms de propósito: falhou ("found 2267", mediana), saída 1 → o gate continua funcionando.
 - **Pendência:** confirmar no GitHub que o job `lighthouse` ficou verde (a causa da falha não foi lida no log; se persistir, preciso da linha de erro).
 - **Arquivos:** `lighthouserc.json`, `README.md` (texto dos limites). Não commitado; está junto das alterações não commitadas do STEP-002.
+
+## STEP-005 — Registro de execução
+
+- **Requisitos:** REQ-007, REQ-015. **Testes:** TEST-008, TEST-012.
+- **Suposição (PEND-05 ainda aberta):** a URL canônica usada é a do GitHub Pages, `https://ntl-contl.github.io/Portifolio/` (única URL pública que existe e responde 200). Se o autor trocar de domínio, mudar `canonical`, `og:url`, `og:image`, `twitter:image` e o JSON-LD em `index.html`, e `robots.txt`/`sitemap.xml`.
+- **Arquivos (não commitados):** `index.html` (head), `assets/img/favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, `og-image.jpg`, `robots.txt`, `sitemap.xml`, `lighthouserc.json`, `README.md`.
+- **Alterações:** título "Natanael Junior — Desenvolvedor Web"; `meta description` (só dados já públicos na página: cargo e cidade); `meta keywords` vazio removido; `canonical`; Open Graph completo (type, locale `pt_BR`, site_name, title, description, url, image 1200×630 com texto alternativo) e Twitter Card `summary_large_image`; favicons (SVG, PNG 32, apple-touch 180); JSON-LD `Person` (nome, cargo, url, image, `sameAs` GitHub e LinkedIn; **sem** e-mail, telefone nem data de nascimento, conforme ADR-005); `robots.txt` e `sitemap.xml`; o Lighthouse CI passou a exigir SEO ≥ 0,95 e Boas práticas ≥ 0,90 (mediana).
+- **Imagem de compartilhamento:** `og-image.jpg` (1200×630, 74 KB), montada com a foto já pública do site, nome e cargo.
+- **Testes:**
+
+| Teste | Resultado |
+|---|---|
+| Lighthouse mobile ×3 (servidor com gzip) | SEO **100**, Boas práticas **100**, Acessibilidade 100, Performance 96–97, LCP 2,26–2,34 s, CLS 0,018, 355 KB → PASS (≥ 95 / ≥ 90) |
+| `lhci autorun` com os novos limites | saída 0 → PASS |
+| `html-validate` | 0 erros → PASS |
+| JSON-LD | JSON válido, `@type` Person, 2 `sameAs` → PASS local; **validator.schema.org / Rich Results: pendente** (exigem URL pública; veja abaixo) |
+| `sitemap.xml` | XML bem formado → PASS |
+| `robots.txt`, `sitemap.xml`, favicons | respondem 200 → PASS |
+| Regressão funcional (360, 768, 1280) | 0 erros de JS, Typed, menu e rolagem iguais → PASS |
+| Preview de Open Graph | **pendente**: exige o site publicado e um validador externo (Facebook/LinkedIn/opengraph) |
+
+- **Limitações:** o Pages publica o site em `/Portifolio/`, e `robots.txt`/`sitemap.xml` só têm efeito para buscadores na raiz do domínio (`ntl-contl.github.io/robots.txt`), que não é deste repositório; ficam como boa prática e prontos para um domínio próprio. O Lighthouse local não valida `canonical` contra a URL real.
 
 ## Bloqueios conhecidos
 

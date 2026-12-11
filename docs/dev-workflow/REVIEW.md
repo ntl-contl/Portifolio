@@ -908,3 +908,62 @@ Os apontamentos REV-010 (âncora do ícone de e-mail com área zero) e REV-013 (
 - `lighthouserc.json`: agregação por **mediana** em todas as asserções e limite do LCP no CI em **3 000 ms** (meta do REQ-013 permanece 2,5 s; a folga é só para a variação do runner). Verificado: passa localmente (saída 0) e falha com limite impossível (saída 1).
 - **Risco aceito:** com o limite de 3 s o gate não pega uma regressão entre 2,5 e 3 s; a mediana mitiga ruído, mas não esse intervalo. Voltar para 2,5 s se o runner se mostrar estável.
 - Confirmação no GitHub pendente. Sem nova revisão formal.
+
+---
+
+## STEP-005 — SEO e metadados
+
+> Preparado pelo `/dev-code`. O parecer fica a cargo do `/dev-review`.
+
+- **Status da etapa:** IMPLEMENTED · **Revisão:** NOT_STARTED · **Requisitos:** REQ-007, REQ-015 · **Testes:** TEST-008, TEST-012 · **Base:** `61aa7a6`; não commitado.
+- **Pontos que exigem atenção:**
+  - **Suposição sobre a PEND-05:** a URL canônica é a do GitHub Pages; o autor ainda não a confirmou formalmente.
+  - **Privacidade (ADR-005):** a descrição e o JSON-LD só usam dados já visíveis na página (nome, cargo, cidade, perfis públicos); nenhum e-mail, telefone ou data de nascimento.
+  - **Validações externas não executadas:** validator.schema.org, Rich Results Test e validadores de Open Graph exigem o site publicado e o envio da URL a um serviço externo; ficam para depois do push.
+  - **`robots.txt` e `sitemap.xml`** num subcaminho do Pages: efeito limitado para buscadores.
+  - A imagem de compartilhamento usa a foto pessoal do autor (já pública no site).
+  - O Lighthouse CI agora também barra SEO < 0,95 e Boas práticas < 0,9.
+
+### Revisão REV-STEP-005-01
+
+- **Data:** 2026-12-11
+- **Revisor:** `/dev-review` (revisão independente)
+- **Escopo:** `index.html` (head e JSON-LD), `assets/img/{favicon.svg,favicon-32.png,apple-touch-icon.png,og-image.jpg}`, `robots.txt`, `sitemap.xml`, `lighthouserc.json`, `README.md`; REQ-007, REQ-015; TEST-008, TEST-012.
+- **Parecer:** **APPROVED_WITH_RECOMMENDATIONS** (as validações que dependem do site publicado continuam pendentes)
+
+#### Verificação
+- **Head:** `charset` e `viewport` mantidos no topo; título de 35 caracteres; descrição de 120 caracteres (dentro do limite de ~155); `meta keywords` vazio removido; `canonical` único; 14 metas de Open Graph/Twitter sem duplicatas reais (a ocorrência dupla de `og:image` no meu verificador era o prefixo de `og:image:width/height/alt`).
+- **Privacidade (ADR-005):** nenhum telefone, e-mail, data de nascimento ou CEP no head nem no JSON-LD; a descrição só cita cargo e cidade, que a página já exibe e que o ADR-005 recomenda manter.
+- **Arquivos:** `og-image.jpg` é JPEG 1200×630 (74 KB), `favicon-32.png` 32×32, `apple-touch-icon.png` 180×180 opaco (sem cantos transparentes que o iOS pinta de preto), SVG e sitemap bem formados (`xmllint`); `robots.txt` aponta para o sitemap.
+- **JSON-LD:** JSON válido, `@type: Person`, propriedades do vocabulário schema.org, sem dados pessoais sensíveis.
+- **Lighthouse (2 execuções do revisor, mobile, servidor com gzip):** SEO **100**, Boas práticas **100**, Acessibilidade **100**, Performance 95–96, LCP 2,33–2,34 s; auditorias `canonical`, `meta-description`, `document-title` e `is-crawlable` aprovadas. Nenhuma resposta ≥ 400; os 3 ícones são carregados.
+- **Regressão funcional** (3 tamanhos, 0 erros de JS) e `lhci` com os novos limites: conferidos nos registros do implementador.
+
+#### Apontamentos
+
+**REV-029 — LOW — A imagem do JSON-LD é o cartão de compartilhamento, não uma foto**
+- `"image"` do `Person` aponta para `og-image.jpg`, que contém texto e layout. Para o tipo `Person`, o recomendado é uma foto do rosto. Sugestão: apontar para `assets/img/profile-720.jpg` (ou `profile-930.webp`). Não afeta nenhum critério.
+
+**REV-030 — INFO — Os novos arquivos ainda não estão publicados**
+- `og-image.jpg`, `robots.txt`, `sitemap.xml` e `favicon.svg` retornam 404 no Pages até o push; é esperado. Depois do push, as URLs absolutas do Open Graph e do JSON-LD passam a resolver.
+
+**REV-031 — INFO — Suposição de URL (PEND-05)**
+- A URL do Pages é um padrão razoável e responde, mas é uma suposição. Se o domínio mudar, são 6 pontos para editar em `index.html` (canonical, `og:url`, `og:image`, `twitter:image`, `url` e `image` do JSON-LD), mais `robots.txt` e `sitemap.xml`.
+
+**REV-032 — INFO — `robots.txt`/`sitemap.xml` em subcaminho**
+- No Pages de projeto, buscadores só leem `/robots.txt` na raiz do domínio (`ntl-contl.github.io`), que não é deste repositório. Os arquivos ficam prontos para um domínio próprio. O sitemap pode ser enviado diretamente ao Google Search Console.
+
+#### Critérios de aceitação
+
+| Critério | Resultado |
+|---|---|
+| Lighthouse SEO ≥ 95 | **PASS** (100 em 5 execuções somadas) |
+| Boas práticas ≥ 90 (REQ-015) | **PASS** (100) |
+| JSON-LD válido (validador local) | **PASS**; validator.schema.org / Rich Results: **PENDENTE** (exigem a URL publicada) |
+| Preview de Open Graph correto | **PENDENTE** (exige o site publicado; verificado só o conteúdo das tags e a imagem) |
+| Título, descrição, favicons, canonical, robots e sitemap (REQ-007) | **PASS** |
+
+#### Riscos residuais
+- Validações externas (schema.org, Rich Results, prévia de OG) ainda não executadas.
+- Suposição da URL canônica (PEND-05).
+- A foto pessoal do autor passa a ser a imagem de compartilhamento.

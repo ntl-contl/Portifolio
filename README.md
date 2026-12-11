@@ -24,6 +24,7 @@ As bibliotecas ficam versionadas em `assets/vendor/`; não há `npm install`.
 │   ├── js/main.js              # navegação, menu mobile, Typed e AOS
 │   ├── img/                    # fotos (WebP/JPEG em vários tamanhos; profile-img.jpg é a imagem-fonte)
 │   └── vendor/                 # aos, bootstrap, bootstrap-icons, typed.js
+├── robots.txt, sitemap.xml     # SEO
 ├── .github/workflows/quality.yml   # CI: HTML, links e Lighthouse
 ├── .htmlvalidate.json          # regras do html-validate
 ├── lighthouserc.json           # limites do Lighthouse CI
@@ -52,7 +53,7 @@ Requisitos: Node.js 20+ (para `npx`). O Java é necessário apenas para o valida
 | Desempenho e acessibilidade (Lighthouse CI) | `npx @lhci/cli@0.15.1 autorun` |
 | Links | `lychee index.html` ([instalação do lychee](https://github.com/lycheeverse/lychee#installation)) |
 
-Os mesmos passos rodam automaticamente no GitHub Actions (`.github/workflows/quality.yml`) em todo `push` e `pull_request` para a `main`. Os limites do Lighthouse estão em `lighthouserc.json`, avaliados pela mediana de 3 execuções: Performance ≥ 90, Acessibilidade ≥ 95, LCP ≤ 3 s (a meta do projeto é 2,5 s; a folga cobre a variação dos servidores do GitHub), CLS ≤ 0,1 e até 500 KB.
+Os mesmos passos rodam automaticamente no GitHub Actions (`.github/workflows/quality.yml`) em todo `push` e `pull_request` para a `main`. Os limites do Lighthouse estão em `lighthouserc.json`, avaliados pela mediana de 3 execuções: Performance ≥ 90, Acessibilidade ≥ 95, SEO ≥ 95, Boas práticas ≥ 90, LCP ≤ 3 s (a meta do projeto é 2,5 s; a folga cobre a variação dos servidores do GitHub), CLS ≤ 0,1 e até 500 KB.
 
 ## Publicar
 
