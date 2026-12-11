@@ -850,3 +850,55 @@ Os apontamentos REV-010 (âncora do ícone de e-mail com área zero) e REV-013 (
 #### Riscos residuais
 - Dados de contato dependem da veracidade da confirmação do autor.
 - Perfis de redes sociais podem mudar; só o CI de links acusa mudanças no GitHub e no YouTube.
+
+---
+
+## STEP-002 — Conformidade de licença do template
+
+> Preparado pelo `/dev-code`. O parecer fica a cargo do `/dev-review`.
+
+- **Status da etapa:** IMPLEMENTED · **Revisão:** NOT_STARTED · **Requisito:** REQ-011 · **Teste:** TEST-003 · **Risco:** RISK-004
+- **Decisão do autor (PEND-03):** manter o crédito no rodapé (ADR-006, alternativa 1 → ACCEPTED).
+- **Arquivos:** `index.html`, `assets/css/style.css`, `README.md`, `docs/dev-workflow/DECISIONS.md`. Base `4afdeb3`; não commitado.
+- **Pontos que exigem atenção:**
+  - O crédito é o texto exigido pela licença gratuita ("Designed by" + link); o roadmap pede só o crédito visível, sem outro conteúdo.
+  - Em desktops com altura ≤ ~660 px o rodapé (agora com 2 linhas) cobre parte do último item do menu; a situação existia em alturas ≤ ~700 px antes do STEP-010 (o badge removido liberou um item de menu). Possível correção futura: reservar espaço (padding) no cabeçalho.
+  - A licença paga não foi adquirida; esta etapa não registra evidência de compra.
+
+### Revisão REV-STEP-002-01
+
+- **Data:** 2026-12-11
+- **Revisor:** `/dev-review` (revisão independente)
+- **Escopo:** diff de `index.html` (1 linha), `assets/css/style.css` (+10 linhas), `README.md`, `DECISIONS.md` (ADR-006); REQ-011; TEST-003; RISK-004.
+- **Parecer:** **APPROVED** (com 1 recomendação LOW)
+
+#### Verificação
+- **Decisão:** a escolha da alternativa 1 (crédito no rodapé) é do autor (PEND-03), e o ADR-006 foi atualizado para ACCEPTED com a data e a alternativa, sem alterar o histórico das outras alternativas.
+- **Texto do crédito:** o rodapé exibe "Designed by BootstrapMade" com link para `https://bootstrapmade.com/`, o formato exigido pela licença gratuita (o comentário de licença do template foi mantido logo acima). O link tem `target="_blank"` e `rel="noopener noreferrer"`.
+- **Cabeçalhos de licença** de `main.js` e `style.css` permanecem.
+- **Contraste e foco (medidos):** link branco sobre `#040b14`, contraste **19,8:1**; sublinhado ativo; foco por teclado com contorno branco sólido de 3 px.
+- **Acessibilidade:** Lighthouse 100 nas 3 execuções; axe sem violações (registro do implementador em 4 viewports).
+- **Desempenho:** sem efeito mensurável do crédito (CLS 0,012–0,013).
+- **README:** texto coerente com a decisão tomada.
+
+#### Apontamentos
+
+**REV-027 — LOW — O rodapé maior cobre parte do último item do menu em telas desktop de pouca altura**
+- **Evidência:** em desktop (1366 px de largura), com o rodapé de 2 linhas, o item "Contatos" fica parcialmente coberto em alturas de janela de ~650–665 px (cobertura de ~14 px a 650 px). Com o rodapé de 1 linha (commit anterior) esse trecho não era coberto. O implementador registrou como "sem regressão líquida" por comparar com o estado anterior ao STEP-010 (que tinha o item do badge); em relação ao commit imediatamente anterior, há uma pequena faixa nova (cerca de 20 px de altura de janela).
+- **Impacto:** baixo; o item continua clicável na parte visível e alcançável por teclado. Janelas ≤ 560 px de altura já faziam o cabeçalho rolar.
+- **Recomendação (opcional):** reservar espaço no fim do cabeçalho, por exemplo `padding-bottom` igual à altura do rodapé no `#header` em ≥ 1200 px, ou tornar o menu rolável.
+
+**REV-028 — INFO — Variância do LCP perto do limite do CI**
+- Nas 3 execuções do revisor, o LCP foi 2,26, 2,34 e 2,48 s (limite 2,5 s), com Performance 94–97. Isso explica por que o job `lighthouse` do GitHub pode falhar em runners mais lentos. Recomendação para o ajuste que o autor ainda precisa ler no log: agregar por mediana e/ou subir o limite do LCP no `lighthouserc.json` para ~3 000 ms.
+
+#### Critérios de aceitação
+
+| Critério | Resultado |
+|---|---|
+| Crédito visível no rodapé (ADR-006, TEST-003) | **PASS** |
+| Cabeçalho de licença mantido em `main.js` e `style.css` | **PASS** |
+| Sem regressão de acessibilidade/desempenho | **PASS** (a11y 100; perf 94–97) |
+
+#### Riscos residuais
+- Uso da versão gratuita do template: o crédito deve permanecer em qualquer redesign futuro.
+- Janelas desktop baixas (REV-027).

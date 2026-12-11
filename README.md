@@ -73,5 +73,5 @@ Ao trocar a foto, gere versões menores a partir da imagem-fonte e mantenha o `s
 ## Créditos e licença
 
 - As alterações e o conteúdo do autor neste repositório estão sob a licença MIT (arquivo `LICENSE`).
-- O visual parte do template **iPortfolio**, da [BootstrapMade](https://bootstrapmade.com/). Os termos do template (crédito e licença) são independentes do `LICENSE` acima e devem ser respeitados por quem publicar ou reutilizar este projeto.
+- O visual parte do template **iPortfolio**, da [BootstrapMade](https://bootstrapmade.com/). O site usa a versão gratuita do template e mantém o crédito "Designed by BootstrapMade" no rodapé, como a licença exige; esses termos são independentes do `LICENSE` acima e devem ser respeitados por quem publicar ou reutilizar este projeto.
 - Bootstrap, Bootstrap Icons, AOS e Typed.js pertencem aos respectivos autores e mantêm suas licenças.

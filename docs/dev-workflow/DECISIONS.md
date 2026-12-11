@@ -156,7 +156,7 @@ Resolve o risco de licença imediatamente. A alternativa 3 só faria sentido jun
 - (−) Link de terceiro no rodapé.
 
 ### Status
-PROPOSED
+ACCEPTED (2026-12-11, alternativa 1 escolhida pelo autor: crédito "Designed by BootstrapMade" restaurado no rodapé; aplicado no STEP-002)
 
 ---
 

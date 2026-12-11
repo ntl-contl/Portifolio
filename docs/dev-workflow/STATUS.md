@@ -2,14 +2,14 @@
 
 **Planejamento:** `APPROVED` (aprovado pelo autor em 2026-12-11)
 **Última atualização:** 2026-12-11
-**Etapa atual:** STEP-001 — `APPROVED` (REV-STEP-001-01; não commitada). STEP-012 `APPROVED` e publicada.
+**Etapa atual:** STEP-002 — `APPROVED` (REV-STEP-002-01; não commitada). STEP-001 `APPROVED` e publicada.
 
 ## Etapas
 
 | Etapa | Título | Fase | Status | Bloqueio |
 |---|---|---|---|---|
 | STEP-001 | Corrigir canais de contato | 1 — Correções críticas | **APPROVED** | PEND-01 |
-| STEP-002 | Conformidade de licença do template | 1 — Correções críticas | PENDING | PEND-03 |
+| STEP-002 | Conformidade de licença do template | 1 — Correções críticas | **APPROVED** | REV-STEP-002-01 |
 | STEP-003 | HTML válido e consistente | 1 — Correções críticas | **APPROVED** (DONE_WITH_EXCEPTIONS: TEST-005 → STEP-011) | — |
 | STEP-004 | Remover resíduos do template e dependências | 2 — Limpeza | **APPROVED** | — |
 | STEP-005 | SEO e metadados | 3 — Qualidade técnica | PENDING | PEND-05 (parcial) |
@@ -158,13 +158,28 @@ Verificação dos links externos de `index.html`: `https://github.com/natanael98
 - **Critérios:** sem `gmai.com` → PASS; links de contato válidos → PASS (exceto LinkedIn, não verificável por robô; o autor confirmou o perfil); um único perfil LinkedIn → PASS.
 - **Pendência do conteúdo:** a lista de projetos agora tem 2 itens (STEP-008 pode enriquecê-la).
 
+## STEP-002 — Registro de execução
+
+- **Requisito:** REQ-011. **Teste:** TEST-003. **Decisão do autor (PEND-03):** opção 1, restaurar o crédito no rodapé (ADR-006 → ACCEPTED).
+- **Arquivos (não commitados):** `index.html` (rodapé), `assets/css/style.css`, `README.md`, `docs/dev-workflow/DECISIONS.md`.
+- **Alterações:** "Designed by BootstrapMade" visível no rodapé (link `https://bootstrapmade.com/`, `target="_blank" rel="noopener noreferrer"`); os comentários de licença do rodapé foram mantidos; CSS: link do crédito branco e sublinhado (o azul global não tem contraste no fundo escuro) e contorno de foco branco no rodapé; README atualizado. Cabeçalhos de licença de `main.js` e `style.css` mantidos.
+- **Testes:**
+
+| Teste | Resultado |
+|---|---|
+| TEST-003: crédito visível no rodapé | visível em 360, 768 e 1280 px, link correto, `rel`/`target` corretos → PASS |
+| axe WCAG A/AA (360, 768, 1280 × 800, 1280 × 560) | 0 violações → PASS |
+| `html-validate` | 0 erros → PASS |
+| Cor do link | branco sobre #040b14 (contraste alto) → PASS |
+| Sobreposição rodapé × menu (desktop de baixa altura) | o rodapé ganhou uma linha (~19 px). O último item do menu (Contatos) fica parcialmente coberto em alturas ≤ ~660 px (antes, ≤ ~700 px, mas o menu tinha um item a mais, o badge removido no STEP-010); em ≤ 560 px o cabeçalho rola. Sem regressão líquida; registrado como risco. |
+
 ## Bloqueios conhecidos
 
 | ID | Descrição | Afeta |
 |---|---|---|
 | PEND-01 | Confirmar o e-mail correto e o perfil oficial do LinkedIn. | STEP-001 |
 | PEND-02 | Definir quais dados pessoais continuam públicos (ADR-005). | STEP-007 |
-| PEND-03 | Manter o crédito da BootstrapMade ou comprar a licença (ADR-006). | STEP-002 |
+| PEND-03 | ~~Manter o crédito da BootstrapMade ou comprar a licença (ADR-006).~~ **Resolvida: crédito mantido (alternativa 1).** | STEP-002 |
 | PEND-04 | Fornecer o conteúdo atualizado. | STEP-008, STEP-009 |
 | PEND-05 | Confirmar a hospedagem e a URL pública. | STEP-005, STEP-012 |
 
