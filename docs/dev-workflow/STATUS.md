@@ -2,7 +2,7 @@
 
 **Planejamento:** `APPROVED` (aprovado pelo autor em 2026-12-11)
 **Última atualização:** 2026-12-11
-**Etapa atual:** STEP-007 — `APPROVED` (REV-STEP-007-02; REV-033 resolvido); não commitada. STEP-005 `APPROVED` e publicada.
+**Etapa atual:** STEP-008 — `APPROVED` (REV-STEP-008-01; REV-037 corrigido); publicada. STEP-007 `APPROVED` e publicada (`003f7d8`).
 
 ## Etapas
 
@@ -15,7 +15,7 @@
 | STEP-005 | SEO e metadados | 3 — Qualidade técnica | **APPROVED** (com recomendações) | REV-STEP-005-01; PEND-05 (parcial) |
 | STEP-006 | Acessibilidade | 3 — Qualidade técnica | **APPROVED** | — |
 | STEP-007 | Privacidade dos dados pessoais | 3 — Qualidade técnica | **APPROVED** | REV-STEP-007-02 |
-| STEP-008 | Seção Portfólio em cards | 4 — Conteúdo | PENDING | PEND-04 |
+| STEP-008 | Seção Portfólio em cards | 4 — Conteúdo | **APPROVED** (com recomendações) | REV-STEP-008-01 |
 | STEP-009 | Atualizar conteúdo profissional | 4 — Conteúdo | PENDING | PEND-04 |
 | STEP-010 | Performance | 3 — Qualidade técnica | **APPROVED** | REV-STEP-010-01 |
 | STEP-011 | CI de qualidade (GitHub Actions) | 5 — Automação | **APPROVED** (com recomendações) | REV-STEP-011-02 (TEST-005/TEST-016 dependem da 1ª execução no GitHub) |
@@ -222,6 +222,27 @@ Verificação dos links externos de `index.html`: `https://github.com/natanael98
 
 - **RISCO CONHECIDO (RISK-006):** o histórico do Git (público) e os commits anteriores continuam com telefone, data de nascimento e CEP. Remover da página não os apaga de lá. Reescrever o histórico seria destrutivo e não foi feito; o autor deve decidir se quer isso (e, de qualquer forma, o telefone já pode ter sido copiado).
 - **Observação de conteúdo:** a seção Sobre ficou curta (cidade e grau); o STEP-008/009 pode enriquecê-la.
+
+## STEP-008 — Registro de execução
+
+- **Requisitos:** REQ-005. **Testes:** TEST-002, TEST-013, TEST-014. **Conteúdo (PEND-04, parcial):** rascunho aprovado pelo autor ("usa o rascunho"), montado só com dados verificáveis dos repositórios públicos (README, linguagens).
+- **Arquivos (não commitados):** `index.html` (seção Portfolio), `assets/css/style.css` (cards; removidas as regras temporárias `#portfolio-flters`).
+- **Implementação:** grid Bootstrap `row-cols-1 row-cols-md-2` com 2 `<article class="project-card">`: miniatura de fallback (gradiente + ícone), título, descrição, badges de tecnologias e botão "Código" (`target="_blank"`, `rel="noopener noreferrer"`, texto oculto para leitor de tela com o nome do projeto). Texto do subtítulo corrigido para "Alguns projetos que desenvolvi."
+- **Desvios do roadmap (justificados):** (1) usei `md-2` e não `lg-3`, porque com 2 cards o `lg-3` deixaria um terço vazio; (2) **sem imagem real e sem botão "Demo"**: o autor não tem screenshot nem demo; o fallback visual cobre a ausência da imagem (o critério de imagens ≤ 150 KB fica NOT_APPLICABLE); (3) botão com fundo `#0b6fa0` (contraste ~5,6:1) em vez do azul do template (~3:1, reprovaria no axe).
+- **Conteúdo a confirmar:** "trabalho de conclusão de curso" é dedução do nome "TCC"; tecnologias vêm das linguagens do GitHub (MySQL não foi incluído porque os repositórios não o confirmam); os dois repositórios pertencem a outras contas.
+- **Testes:**
+
+| Teste | Resultado |
+|---|---|
+| `html-validate` | 0 erros (a 1ª execução acusou `aria-label` em `<ul>`, corrigido) → PASS |
+| Grid em 360 / 768 / 1280 px | 1 coluna / 2 / 2, cards de mesma altura, sem rolagem horizontal → PASS |
+| Links (TEST-014) | 2 links, `_blank` + `noopener noreferrer` → PASS |
+| axe WCAG A/AA (3 larguras) | 0 violações → PASS |
+| Erros de JS | 0 → PASS |
+| Lighthouse mobile | Performance 97, Acessibilidade 100, Boas práticas 100, SEO 100, LCP 2,3 s, 355 KiB → PASS |
+| Inspeção visual (TEST-013) em 360 e 1280 px | cards íntegros → PASS |
+
+- **Pendências:** screenshots e demos reais (quando existirem, o card ganha a imagem WebP e o botão "Demo"); confirmação do texto das descrições; revisão independente.
 
 ## Bloqueios conhecidos
 

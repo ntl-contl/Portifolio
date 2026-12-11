@@ -1059,3 +1059,64 @@ Corrigir o REV-033 (documentação) e fazer uma nova revisão rápida; o código
 
 #### Riscos residuais
 Histórico do Git (RISK-006); Sobre enxuta; seria preciso reescrever o histórico para apagar os dados antigos (decisão do autor).
+
+---
+
+## STEP-008 — Seção Portfólio em cards de projeto
+
+> Preparado pelo `/dev-code`. O parecer fica a cargo do `/dev-review`.
+
+- **Status da etapa:** IMPLEMENTED · **Revisão:** NOT_STARTED · **Requisitos:** REQ-005 · **Testes:** TEST-002, TEST-013, TEST-014 · **Risco:** RISK-003 · **Base:** `003f7d8`; não commitado.
+- **Pontos que exigem atenção:**
+  - Conteúdo é rascunho do autor, derivado dos repositórios públicos; "trabalho de conclusão de curso" é dedução e as tecnologias vêm das linguagens do GitHub.
+  - Sem imagem real e sem "Demo" (o autor não tem); critério de imagem ≤ 150 KB é NOT_APPLICABLE.
+  - Desvio `md-2` no lugar de `lg-3` e cor do botão escolhida por contraste.
+  - Os repositórios são de outras contas; o autor foi consultado sobre exibi-los.
+  - Regras CSS `.portfolio-wrap` do template continuam sem uso (herdado, fora do escopo).
+
+### Revisão REV-STEP-008-01
+
+- **Data:** 2026-12-11 · **Revisor:** `/dev-review` (independente) · **Escopo:** diff de `index.html` (+31/−8) e `style.css` (cards; remoção das regras temporárias `#portfolio-flters`); REQ-005; TEST-002, TEST-013, TEST-014; RISK-003.
+- **Parecer:** **APPROVED_WITH_RECOMMENDATIONS**
+
+#### Evidências (executadas por mim)
+- `html-validate`: 0 erros. Os ícones `bi-people`, `bi-cart` e `bi-github` existem no CSS do Bootstrap Icons. Nenhuma referência restante a `portfolio-flters` no HTML, CSS ou JS.
+- Layout medido em 320, 360, 768, 1280 e 1920 px (e 360 px sem JavaScript): 1 coluna até 575 px, 2 colunas de mesma largura a partir de 768 px, sem rolagem horizontal, 0 erros de JS. Em 320 px os cards empilham sem estouro.
+- axe (WCAG A/AA + best-practice) em 360 px: **0 violações**. Contraste do badge (`#0b5a80` sobre `#e8f4fb`) e do botão (`#0b6fa0` com texto branco) aprovados; foco do botão com contorno de 3 px.
+- Árvore de acessibilidade: `article` > `h3` (nível correto sob o `h2`), lista de tecnologias, link "Código de Projeto TCC no GitHub" (o texto visível "Código" está contido no nome acessível, ok para WCAG 2.5.3).
+- Lighthouse mobile (2 execuções, servidor com gzip): Performance 97/97, Acessibilidade 100, Boas práticas 100, SEO 100, LCP 2,3 s, CLS 0,012–0,017, 355 KiB (sem peso novo; sem imagens).
+- Links: ambos os repositórios respondem HTTP 200; `target="_blank"` com `rel="noopener noreferrer"`.
+
+#### Apontamentos
+
+**REV-037 — LOW — Sem JavaScript, o Portfólio fica invisível (padrão preexistente, agora sobre conteúdo principal)**
+- **Local:** `index.html`, `<div class="row ... " data-aos="fade-up">` da seção Portfolio.
+- **Evidência:** com JS desligado, `opacity` do bloco é `0` (o CSS do AOS esconde `[data-aos]` até a classe `aos-animate`). Antes da etapa, a lista de links tinha o mesmo atributo, então não é regressão; mas os cards agora são o conteúdo central do site. O mesmo ocorre nas demais seções (só o hero foi corrigido no STEP-010).
+- **Recomendação:** remover o `data-aos` do bloco dos cards (ou da página inteira, com o `<noscript>`/CSS de reserva), mantendo a animação só onde não esconde conteúdo.
+
+**REV-038 — INFO — Indentação dos `<li>` dentro de `.project-tech`** está 2 níveis menor que a do `<ul>`; só estética do código-fonte.
+
+**REV-039 — INFO — Conteúdo ainda é rascunho (RISK-003/PEND-04 parcial)**
+- A descrição "trabalho de conclusão de curso" é dedução do nome; as tecnologias vêm das linguagens do GitHub. Os dois repositórios pertencem a outras contas (`ProjetoTcc1`, `MarcosRangelRZanoni`) e o autor aceitou o rascunho sem tratar explicitamente da autoria. Sem screenshot nem demo: card com fallback visual.
+
+**REV-040 — INFO — CSS morto do template** (`.portfolio .portfolio-wrap*`, `.portfolio-item`) segue em `style.css`, sem uso no HTML; fora do escopo, candidato a limpeza.
+
+#### Critérios de aceitação
+| Critério | Resultado |
+|---|---|
+| Cada projeto com título, descrição, tecnologias e link válido (REQ-005) | **PASS** |
+| Grid correto em 360/768/1200 px (TEST-013/014) | **PASS** |
+| Imagens ≤ 150 KB WebP/AVIF com fallback | **NOT_APPLICABLE** (sem imagens; fallback visual implementado) |
+| Botão "Demo" | **NOT_APPLICABLE** (não há demos) |
+| Desvios (`md-2`, cor do botão) | Aceitos: justificados e melhores que o previsto |
+| Sem regressão de a11y/desempenho | **PASS** |
+
+#### Riscos residuais
+Conteúdo provisório e autoria dos repositórios (REV-039); invisibilidade sem JS (REV-037); CSS morto (REV-040).
+
+#### Próxima ação
+Liberar para commit, se o autor quiser; REV-037 pode ser corrigido antes (1 atributo) ou depois.
+
+### Correção do REV-037 (aplicada pelo `/dev-code`)
+
+- Removido o `data-aos="fade-up"` do bloco dos cards em `index.html`. Verificação: `opacity` do bloco = 1 e o primeiro card visível, com e sem JavaScript; `html-validate` 0 erros. REV-037 resolvido. As demais seções mantêm o `data-aos` (preexistente, fora do escopo).

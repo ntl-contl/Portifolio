@@ -503,60 +503,78 @@ section {
   margin-bottom: 30px;
 }
 
-.portfolio #portfolio-flters {
-  padding: 0;
-  margin: 0 auto 35px auto;
-  list-style: none;
-  text-align: center;
+/* Cards de projeto */
+.portfolio .project-card {
+  display: flex;
+  flex-direction: column;
   background: #fff;
-  border-radius: 50px;
-  padding: 2px 15px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
 }
 
-.portfolio #portfolio-flters li {
-  cursor: pointer;
-  display: inline-block;
-  padding: 10px 15px 8px 15px;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1;
-  text-transform: uppercase;
-  color: #272829;
-  margin-bottom: 5px;
-  transition: all 0.3s ease-in-out;
+.portfolio .project-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 140px;
+  background: linear-gradient(135deg, #040b14, #149ddd);
+  color: #fff;
+  font-size: 56px;
 }
 
-/* Lista de links de projetos (temporária até STEP-008): um "pill" por item */
-.portfolio ul#portfolio-flters {
+.portfolio .project-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 20px;
+}
+
+.portfolio .project-body h3 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+  color: #050d18;
+}
+
+.portfolio .project-body p {
+  margin: 0 0 14px 0;
+}
+
+.portfolio .project-tech {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-around;
-  gap: 10px;
-  width: 100%;
-  background: none;
+  gap: 8px;
   padding: 0;
+  margin: 0 0 18px 0;
+  list-style: none;
 }
 
-.portfolio ul#portfolio-flters li {
-  background: #fff;
+.portfolio .project-tech li {
+  padding: 4px 12px;
+  background: #e8f4fb;
   border-radius: 50px;
-  padding: 0;
+  font-family: "Poppins", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #0b5a80;
 }
 
-.portfolio #portfolio-flters li a {
-  display: block;
-  padding: 12px 30px 10px 30px;
+.portfolio .project-link {
+  margin-top: auto;
+  align-self: flex-start;
+  padding: 8px 20px;
   border-radius: 50px;
-  color: inherit;
+  background: #0b6fa0;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: 0.3s;
 }
 
-.portfolio #portfolio-flters li:hover,
-.portfolio #portfolio-flters li.filter-active {
-  color: #149ddd;
-}
-
-.portfolio #portfolio-flters li:last-child {
-  margin-right: 0;
+.portfolio .project-link:hover {
+  background: #084a6b;
+  color: #fff;
 }
 
 .portfolio .portfolio-wrap {
